@@ -196,6 +196,28 @@
         .modal-btn:hover {
             background-color: #333333;
         }
+
+        .modal-btn:hover {
+            background-color: #333333;
+        }
+        
+        @media (max-width: 768px) {
+            body { padding: 15px 10px; }
+            .page-wrapper { flex-direction: column; gap: 15px; }
+            .sidebar {
+                width: 100%; position: static; display: flex; 
+                justify-content: space-around; padding: 10px; box-sizing: border-box;
+            }
+            .sidebar a { margin-bottom: 0; padding: 10px; font-size: 1em; }
+            .container { padding: 20px 15px; width: 100%; box-sizing: border-box; margin-bottom: 50px; }
+            .message-info { flex-direction: column; align-items: flex-start; gap: 8px; }
+            .action-btns { width: 100%; }
+            .message-item, .reply-item { padding: 10px; }
+        }
+
+    </style>
+</head>
+<body>
     </style>
 </head>
 <body>
@@ -245,7 +267,7 @@
     <div class="modal-overlay" id="welcomeModal">
         <div class="modal-box">
             <h2>欢迎来到411社区!</h2>
-            <p>代码由青蛙完成</p>
+            <p>代码由蒋*皓完成</p>
             <button class="modal-btn" onclick="closeModal()">我知道了</button>
         </div>
     </div>
