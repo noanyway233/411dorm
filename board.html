@@ -144,9 +144,9 @@
         }
         .action-btns button:hover { background: #eee; color: #333; }
         .action-btns .like-btn:hover { color: #ff9800; border-color: #ff9800; background: #fff3e0; }
-        .action-btns .delete-btn:hover { background: #ffebee; color: red; border-color: red; }
-        .action-btns .admin-del-btn { color: #d32f2f; border-color: #ffcdd2; }
-        .action-btns .admin-del-btn:hover { background: #d32f2f; color: white; border-color: #d32f2f; }
+        
+        .action-btns .admin-btn { color: #d32f2f; border-color: #ffcdd2; }
+        .action-btns .admin-btn:hover { background: #d32f2f; color: white; border-color: #d32f2f; }
 
         .message-content { font-size: 1.1em; line-height: 1.5; word-break: break-all; white-space: pre-wrap; }
         .message-content a { color: #1976d2; text-decoration: none; border-bottom: 1px solid #1976d2; }
@@ -172,56 +172,31 @@
         .admin-modal-btns .confirm-btn { background-color: #d32f2f; color: white; }
         .admin-modal-btns .confirm-btn:hover { background-color: #b71c1c; }
 
+        /* 骨架屏动画 */
         @keyframes skeletonLoading {
-            0% { background-color: #e0e0e0; } 50% { background-color: #f5f5f5; } 100% { background-color: #e0e0e0; }
+            0% { background-color: #e0e0e0; }
+            50% { background-color: #f5f5f5; }
+            100% { background-color: #e0e0e0; }
         }
-        .skeleton-item { background: rgba(255, 255, 255, 0.7); padding: 15px; border-radius: 8px; margin-bottom: 15px; border-left: 4px solid #ccc; }
-        .skeleton-avatar { width: 40px; height: 40px; border-radius: 50%; animation: skeletonLoading 1.5s infinite ease-in-out; }
+        .skeleton-item {
+            background: rgba(255, 255, 255, 0.7); padding: 15px; border-radius: 8px;
+            margin-bottom: 15px; border-left: 4px solid #ccc; display: flex; gap: 12px;
+        }
+        .skeleton-avatar { width: 40px; height: 40px; border-radius: 50%; animation: skeletonLoading 1.5s infinite ease-in-out; flex-shrink: 0; }
         .skeleton-text { height: 16px; margin-bottom: 10px; border-radius: 4px; animation: skeletonLoading 1.5s infinite ease-in-out; }
         .skeleton-text.short { width: 40%; }
-        .skeleton-flex { display: flex; gap: 12px; }
+        .skeleton-body { flex-grow: 1; padding-top: 5px; }
 
-        /* ========================================================= */
-        /* 👇 手机端适配核心代码 (当屏幕宽度 <= 768px 时生效) 👇 */
-        /* ========================================================= */
+        /* 响应式手机端 */
         @media (max-width: 768px) {
-            body {
-                padding: 15px 10px; /* 减小整体边距 */
-            }
-            .page-wrapper {
-                flex-direction: column; /* 让左右布局变成上下布局 */
-                gap: 15px;
-            }
-            .sidebar {
-                width: 100%; /* 导航栏占满全宽 */
-                position: static; /* 取消固定，跟随页面滚动 */
-                display: flex; /* 让导航链接横向排列 */
-                justify-content: space-around;
-                padding: 10px;
-                box-sizing: border-box;
-            }
-            .sidebar a {
-                margin-bottom: 0;
-                padding: 10px;
-                font-size: 1em;
-            }
-            .container {
-                padding: 20px 15px; /* 缩小正文框边距，给文字留出空间 */
-                width: 100%;
-                box-sizing: border-box;
-                margin-bottom: 50px; /* 取消巨大的底部留白 */
-            }
-            .message-info {
-                flex-direction: column; /* 留言信息和按钮改为上下排列 */
-                align-items: flex-start;
-                gap: 8px;
-            }
-            .action-btns {
-                width: 100%;
-            }
-            .message-item, .reply-item {
-                padding: 10px; /* 减小留言卡片内边距 */
-            }
+            body { padding: 15px 10px; }
+            .page-wrapper { flex-direction: column; gap: 15px; }
+            .sidebar { width: 100%; position: static; display: flex; justify-content: space-around; padding: 10px; box-sizing: border-box; }
+            .sidebar a { margin-bottom: 0; padding: 10px; font-size: 1em; }
+            .container { padding: 20px 15px; width: 100%; box-sizing: border-box; margin-bottom: 50px; }
+            .message-info { flex-direction: column; align-items: flex-start; gap: 8px; }
+            .action-btns { width: 100%; }
+            .message-item, .reply-item { padding: 10px; }
         }
     </style>
 </head>
@@ -252,6 +227,7 @@
                 <div class="input-group">
                     <div style="display:flex; gap:10px; align-items:center;">
                         <button class="emoji-btn" onclick="toggleEmojiPicker()">😀</button>
+                        <button id="adminModeBtn" onclick="toggleAdminMode()" style="font-size:0.9em; padding: 4px 12px; border: 1px solid #666; background: none; color: #666;">管理员权限</button>
                         <input type="file" id="imageInput" accept="image/*" style="font-size:0.9em; color:#666;" />
                     </div>
                     <div>
@@ -275,23 +251,21 @@
 
     <div class="admin-modal" id="adminModal">
         <div class="admin-modal-content">
-            <h3>请显示管理员密码</h3>
-            <input type="password" id="adminPasswordInput" placeholder="请输入密码" onkeydown="if(event.key === 'Enter') confirmAdminDelete()">
+            <h3>请输入管理员密码</h3>
+            <input type="password" id="adminPasswordInput" placeholder="输入密码" onkeydown="if(event.key === 'Enter') verifyAdminLogin()">
             <div class="admin-modal-btns">
                 <button class="cancel-btn" onclick="closeAdminModal()">取消</button>
-                <button class="confirm-btn" onclick="confirmAdminDelete()">确认删除</button>
+                <button class="confirm-btn" onclick="verifyAdminLogin()">确认</button>
             </div>
         </div>
     </div>
 
     <script src="supabase.js"></script>
     <script>
-        // (JavaScript 部分完全保持原样，不用动)
         const SUPABASE_URL = 'https://hihtkjadjgtljjmdkouw.supabase.co';
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhpaHRramFkamd0bGpqbWRrb3V3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ2OTAxOTAsImV4cCI6MjExMDI2NjE5MH0.WqBgiY2aDQqmKEknRaKSsPFu0kk27-KmmEBkX_91Ec0';
         const ADMIN_PASSWORD = '2013723Qaz';
-        const POST_COOLDOWN = 10000;
-
+        
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         let deviceId = localStorage.getItem('dorm_device_id');
@@ -301,6 +275,7 @@
         }
 
         let likedMessages = JSON.parse(localStorage.getItem('dorm_liked_messages')) || [];
+        let isAdminMode = false;
 
         const messageList = document.getElementById('messageList');
         const messageInput = document.getElementById('messageInput');
@@ -312,20 +287,31 @@
         const loadMoreBtn = document.getElementById('loadMoreBtn');
         const adminModal = document.getElementById('adminModal');
         const adminPasswordInput = document.getElementById('adminPasswordInput');
+        const adminModeBtn = document.getElementById('adminModeBtn');
         const emojiPicker = document.getElementById('emojiPicker');
 
         let currentReplyId = null;
         let currentLimit = 5; 
-        let pendingDeleteMsgId = null; 
 
-        function generateAvatar(uid) {
+        // 生成头像（支持自定义字母和颜色）
+        function generateAvatar(uid, customLetter, customColor) {
             if (!uid) uid = "anonymous";
             const colors = ['#ef5350', '#ab47bc', '#5c6bc0', '#29b6f6', '#26a69a', '#9ccc65', '#ffa726', '#8d6e63'];
             let hash = 0;
             for (let i = 0; i < uid.length; i++) hash = uid.charCodeAt(i) + ((hash << 5) - hash);
-            const color = colors[Math.abs(hash) % colors.length];
-            const letter = uid.charAt(0).toUpperCase() || '匿';
-            return `<div class="avatar" style="background-color: ${color};">${letter}</div>`;
+            
+            // 如果管理员没设颜色，就根据 ID 哈希随机选一个；如果设了，就用设的。
+            const bgColor = customColor || colors[Math.abs(hash) % colors.length];
+            
+            // 如果管理员没设字母，就生成一个随机的数字或大写字母（A-Z, 0-9）
+            let letter = customLetter;
+            if (!letter) {
+                const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+                // 利用哈希确保同一台设备每次看到的初始字母是一样的
+                letter = chars[Math.abs(hash) % chars.length]; 
+            }
+
+            return `<div class="avatar" style="background-color: ${bgColor};">${letter}</div>`;
         }
 
         function toggleEmojiPicker() {
@@ -344,18 +330,17 @@
             emojiPicker.appendChild(span);
         });
 
+        // 骨架屏渲染
         function renderSkeleton() {
             let skeletonHtml = '';
             for(let i = 0; i < 3; i++) {
                 skeletonHtml += `
                     <div class="skeleton-item">
-                        <div class="skeleton-flex">
-                            <div class="skeleton-avatar"></div>
-                            <div style="flex-grow: 1; padding-top: 5px;">
-                                <div class="skeleton-text short"></div>
-                                <div class="skeleton-text" style="width: 90%;"></div>
-                                <div class="skeleton-text" style="width: 70%;"></div>
-                            </div>
+                        <div class="skeleton-avatar"></div>
+                        <div class="skeleton-body">
+                            <div class="skeleton-text short"></div>
+                            <div class="skeleton-text" style="width: 90%;"></div>
+                            <div class="skeleton-text" style="width: 70%;"></div>
                         </div>
                     </div>
                 `;
@@ -394,10 +379,9 @@
         }
 
         function createMessageHTML(msg, isReply = false) {
-            const isOwner = msg.device_id === deviceId;
             const timeStr = formatRelativeTime(msg.created_at);
             const safeContent = linkify(msg.content);
-            const avatarHtml = generateAvatar(msg.device_id);
+            const avatarHtml = generateAvatar(msg.device_id, msg.avatar_letter, msg.avatar_color);
             
             const isLiked = likedMessages.includes(msg.id);
             const likeBtnText = isLiked ? '👍 已赞' : `👍 ${msg.likes || 0}`;
@@ -406,13 +390,22 @@
             const mainMsgId = isReply ? msg.parent_id : msg.id;
             const safeContentAttr = escapeHTML(msg.content).replace(/\n/g, ' ').replace(/"/g, '&quot;');
 
-            let actionHtml = `
-                <button class="like-btn" style="${likeBtnStyle}" onclick="toggleLike(${msg.id})">${likeBtnText}</button>
-                <button onclick="prepareReply(${mainMsgId}, '${escapeHTML(msg.author)}')">💬 回复</button>
-                <button onclick="copyMessage(this)" data-content="${safeContentAttr}">📋 复制</button>
-            `;
-            if (isOwner) actionHtml += `<button class="delete-btn" onclick="deleteMessage(${msg.id})">删除</button>`;
-            actionHtml += `<button class="admin-del-btn" onclick="openAdminModal(${msg.id})">管理员删除</button>`;
+            let actionHtml = '';
+
+            if (isAdminMode) {
+                actionHtml = `
+                    <button class="admin-btn" onclick="deleteMessage(${msg.id})">删除</button>
+                    <button class="admin-btn" onclick="editMessageTime(${msg.id}, '${msg.created_at}')">改时间</button>
+                    <button class="admin-btn" onclick="editMessageAvatar(${msg.id}, '${msg.avatar_letter || ''}')">改头像字母</button>
+                    <button class="admin-btn" onclick="editMessageColor(${msg.id}, '${msg.avatar_color || ''}')">改头像颜色</button>
+                `;
+            } else {
+                actionHtml = `
+                    <button class="like-btn" style="${likeBtnStyle}" onclick="toggleLike(${msg.id})">${likeBtnText}</button>
+                    <button onclick="prepareReply(${mainMsgId}, '${escapeHTML(msg.author)}')">💬 回复</button>
+                    <button onclick="copyMessage(this)" data-content="${safeContentAttr}">📋 复制</button>
+                `;
+            }
 
             let imageHtml = '';
             if (msg.image_url) {
@@ -437,7 +430,7 @@
 
         async function loadMessages(isLoadMore = false) {
             if (!isLoadMore) {
-                renderSkeleton();
+                renderSkeleton(); // 首次加载显示骨架屏
                 currentLimit = 5;
             } else {
                 loadMoreBtn.textContent = '加载中...';
@@ -500,9 +493,82 @@
             }
         }
 
-        supabaseClient.channel('public:messages').on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, () => {
-            loadMessages(true);
-        }).subscribe();
+        function toggleAdminMode() {
+            if (isAdminMode) {
+                isAdminMode = false;
+                adminModeBtn.textContent = '管理员权限';
+                adminModeBtn.style.color = '#666';
+                adminModeBtn.style.borderColor = '#666';
+                adminModeBtn.style.backgroundColor = 'transparent';
+                loadMessages(true);
+            } else {
+                adminPasswordInput.value = '';
+                adminModal.style.display = 'flex';
+                adminPasswordInput.focus();
+            }
+        }
+
+        function verifyAdminLogin() {
+            if (adminPasswordInput.value === ADMIN_PASSWORD) {
+                isAdminMode = true;
+                adminModeBtn.textContent = '返回普通模式';
+                adminModeBtn.style.color = 'red';
+                adminModeBtn.style.borderColor = 'red';
+                adminModeBtn.style.backgroundColor = '#ffebee';
+                closeAdminModal();
+                loadMessages(true);
+            } else {
+                alert('密码错误！');
+                adminPasswordInput.value = '';
+                adminPasswordInput.focus();
+            }
+        }
+
+        function closeAdminModal() { adminModal.style.display = 'none'; }
+
+        async function editMessageTime(msgId, currentTime) {
+            const date = new Date(currentTime);
+            const isoStr = date.toISOString().slice(0, 16);
+            const newTime = prompt("请输入新的时间 (格式: YYYY-MM-DDTHH:mm):", isoStr);
+            if (newTime) {
+                try {
+                    const { error } = await supabaseClient.from('messages').update({ created_at: new Date(newTime).toISOString() }).eq('id', msgId);
+                    if (error) throw error;
+                    loadMessages(true);
+                } catch (error) { alert('修改时间失败：' + error.message); }
+            }
+        }
+
+        async function editMessageAvatar(msgId, currentLetter) {
+            const newLetter = prompt("请输入新的头像字母 (1-2个字符):", currentLetter);
+            if (newLetter !== null) {
+                try {
+                    const { error } = await supabaseClient.from('messages').update({ avatar_letter: newLetter.trim() }).eq('id', msgId);
+                    if (error) throw error;
+                    loadMessages(true);
+                } catch (error) { alert('修改失败：' + error.message); }
+            }
+        }
+
+        async function editMessageColor(msgId, currentColor) {
+            const newColor = prompt("请输入新的头像背景色 (支持十六进制如 #ff0000 或颜色单词如 red):", currentColor);
+            if (newColor !== null) {
+                try {
+                    const { error } = await supabaseClient.from('messages').update({ avatar_color: newColor.trim() }).eq('id', msgId);
+                    if (error) throw error;
+                    loadMessages(true);
+                } catch (error) { alert('修改失败：' + error.message); }
+            }
+        }
+
+        async function deleteMessage(msgId) {
+            if (!confirm('管理员确认要删除这条留言吗？')) return;
+            try {
+                const { error } = await supabaseClient.from('messages').delete().eq('id', msgId);
+                if (error) throw error;
+                loadMessages(true);
+            } catch (error) { alert('删除失败：' + error.message); }
+        }
 
         function loadMore() { currentLimit += 5; loadMessages(true); }
         function prepareReply(mainId, authorName) { currentReplyId = mainId; replyText.textContent = `正在回复 @${authorName}：`; replyHint.style.display = 'flex'; messageInput.focus(); }
@@ -512,13 +578,6 @@
             const content = messageInput.value.trim();
             const file = imageInput.files[0];
             if (content === '' && !file) { alert('写点什么或选一张图片再发表吧！'); return; }
-
-            const lastPostTime = localStorage.getItem('dorm_last_post_time');
-            if (lastPostTime && Date.now() - parseInt(lastPostTime) < POST_COOLDOWN) {
-                const remainSec = Math.ceil((POST_COOLDOWN - (Date.now() - parseInt(lastPostTime))) / 1000);
-                alert(`发言太快啦，请等待 ${remainSec} 秒后再试！`);
-                return;
-            }
 
             submitBtn.disabled = true;
             submitBtn.textContent = '发表中...';
@@ -541,7 +600,6 @@
                 const { error } = await supabaseClient.from('messages').insert([insertData]);
                 if (error) throw error;
 
-                localStorage.setItem('dorm_last_post_time', Date.now());
                 messageInput.value = '';
                 imageInput.value = '';
                 statusSpan.textContent = '发表成功！';
@@ -573,34 +631,11 @@
             } catch (error) { console.error('点赞操作失败:', error); }
         }
 
-        async function deleteMessage(msgId) {
-            if (!confirm('确定要删除这条留言吗？')) return;
-            try {
-                const { error, count } = await supabaseClient.from('messages').delete({ count: 'exact' }).eq('id', msgId).eq('device_id', deviceId);
-                if (error) throw error;
-                if (count === 0) alert('删除失败：您不是发布者或留言已不存在。');
-            } catch (error) { alert('删除失败：' + error.message); }
-        }
-
-        function openAdminModal(msgId) { pendingDeleteMsgId = msgId; adminPasswordInput.value = ''; adminModal.style.display = 'flex'; adminPasswordInput.focus(); }
-        function closeAdminModal() { pendingDeleteMsgId = null; adminModal.style.display = 'none'; }
-        async function confirmAdminDelete() {
-            if (adminPasswordInput.value !== ADMIN_PASSWORD) { alert('密码错误，无法删除！'); adminPasswordInput.value = ''; adminPasswordInput.focus(); return; }
-            try {
-                await supabaseClient.from('messages').delete().eq('id', pendingDeleteMsgId);
-                closeAdminModal();
-            } catch (error) { alert('管理员删除失败：' + error.message); }
-        }
-
         async function copyMessage(btnElement) {
             const text = btnElement.getAttribute('data-content');
             try {
-                if (navigator.clipboard) {
-                    await navigator.clipboard.writeText(text);
-                    alert('留言已复制到剪贴板！');
-                } else {
-                    const textArea = document.createElement("textarea"); textArea.value = text; document.body.appendChild(textArea); textArea.select(); document.execCommand("copy"); document.body.removeChild(textArea); alert('留言已复制到剪贴板！');
-                }
+                await navigator.clipboard.writeText(text);
+                alert('留言已复制到剪贴板！');
             } catch (err) { alert('复制失败，请手动选中复制。'); }
         }
 
