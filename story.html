@@ -121,6 +121,28 @@
             opacity: 1;
             transform: translateY(0);
         }
+
+        .modal-btn:hover {
+            background-color: #333333;
+        }
+        
+        @media (max-width: 768px) {
+            body { padding: 15px 10px; }
+            .page-wrapper { flex-direction: column; gap: 15px; }
+            .sidebar {
+                width: 100%; position: static; display: flex; 
+                justify-content: space-around; padding: 10px; box-sizing: border-box;
+            }
+            .sidebar a { margin-bottom: 0; padding: 10px; font-size: 1em; }
+            .container { padding: 20px 15px; width: 100%; box-sizing: border-box; margin-bottom: 50px; }
+            .message-info { flex-direction: column; align-items: flex-start; gap: 8px; }
+            .action-btns { width: 100%; }
+            .message-item, .reply-item { padding: 10px; }
+        }
+
+    </style>
+</head>
+<body>
     </style>
 </head>
 <body>
