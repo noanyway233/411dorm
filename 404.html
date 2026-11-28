@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>页面走丢了 - 411寝室</title>
+    <link rel="icon" href="icon.ico" type="image/x-icon">
+    <style>
+        body {
+            background-image: url('background.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            color: #333333;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .error-container {
+            background-color: rgba(255, 255, 255, 0.85);
+            padding: 50px 60px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            backdrop-filter: blur(5px);
+        }
+        .error-code {
+            font-size: 8em;
+            font-weight: 900;
+            margin: 0;
+            line-height: 1;
+            color: #666666;
+            text-shadow: 2px 2px 5px rgba(0,0,0,0.1);
+        }
+        .error-message {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333333;
+            margin: 20px 0 10px 0;
+        }
+        .error-desc {
+            font-size: 1.1em;
+            color: #666666;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+        .back-btn {
+            display: inline-block;
+            background-color: #666666;
+            color: white;
+            text-decoration: none;
+            padding: 12px 30px;
+            font-size: 1.1em;
+            border-radius: 8px;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+        .back-btn:hover {
+            background-color: #333333;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="error-container">
+        <h1 class="error-code">404</h1>
+        <div class="error-message">哎呀，页面走丢了！</div>
+        <div class="error-desc">你访问的页面可能已经被移除了，<br>或者它从来就不存在。</div>
+        <a href="index.html" class="back-btn">返回主页</a>
+    </div>
+
+</body>
+</html>
