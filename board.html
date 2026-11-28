@@ -109,6 +109,7 @@
             border-radius: 8px;
             cursor: pointer;
             transition: background-color 0.3s;
+            white-space: nowrap;
         }
         button:hover { background-color: #333333; }
         button:disabled { background-color: #cccccc; cursor: not-allowed; }
@@ -161,33 +162,27 @@
         .image-preview-modal img { max-width: 90%; max-height: 90%; border-radius: 10px; }
         #status { font-size: 0.9em; color: #999; margin-left: 10px; }
 
-        .admin-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 10000; justify-content: center; align-items: center; }
-        .admin-modal-content { background: #fff; padding: 30px; border-radius: 12px; width: 90%; max-width: 400px; box-shadow: 0 4px 20px rgba(0,0,0,0.2); text-align: center; }
-        .admin-modal-content h3 { color: #d32f2f; font-size: 1.3em; margin-top: 0; margin-bottom: 20px; font-weight: bold; }
-        .admin-modal-content input { width: 100%; padding: 10px; margin-bottom: 20px; border: 1px solid #ccc; border-radius: 8px; font-size: 1.1em; box-sizing: border-box; }
-        .admin-modal-btns { display: flex; justify-content: space-between; gap: 15px; }
-        .admin-modal-btns button { flex: 1; padding: 10px; font-size: 1em; }
-        .admin-modal-btns .cancel-btn { background-color: #e0e0e0; color: #333; }
-        .admin-modal-btns .cancel-btn:hover { background-color: #bdbdbd; }
-        .admin-modal-btns .confirm-btn { background-color: #d32f2f; color: white; }
-        .admin-modal-btns .confirm-btn:hover { background-color: #b71c1c; }
+        /* 弹窗通用样式 */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 10000; justify-content: center; align-items: center; }
+        .modal-content { background: #fff; padding: 30px; border-radius: 12px; width: 90%; max-width: 400px; box-shadow: 0 4px 20px rgba(0,0,0,0.2); text-align: center; }
+        .modal-content h3 { color: #d32f2f; font-size: 1.3em; margin-top: 0; margin-bottom: 20px; font-weight: bold; }
+        .modal-content input, .modal-content select, .modal-content textarea { width: 100%; padding: 10px; margin-bottom: 20px; border: 1px solid #ccc; border-radius: 8px; font-size: 1.1em; box-sizing: border-box; font-family: inherit; }
+        .modal-btns { display: flex; justify-content: space-between; gap: 15px; }
+        .modal-btns button { flex: 1; padding: 10px; font-size: 1em; }
+        .cancel-btn { background-color: #e0e0e0; color: #333; }
+        .cancel-btn:hover { background-color: #bdbdbd; }
+        .confirm-btn { background-color: #d32f2f; color: white; }
+        .confirm-btn:hover { background-color: #b71c1c; }
 
-        /* 骨架屏动画 */
         @keyframes skeletonLoading {
-            0% { background-color: #e0e0e0; }
-            50% { background-color: #f5f5f5; }
-            100% { background-color: #e0e0e0; }
+            0% { background-color: #e0e0e0; } 50% { background-color: #f5f5f5; } 100% { background-color: #e0e0e0; }
         }
-        .skeleton-item {
-            background: rgba(255, 255, 255, 0.7); padding: 15px; border-radius: 8px;
-            margin-bottom: 15px; border-left: 4px solid #ccc; display: flex; gap: 12px;
-        }
+        .skeleton-item { background: rgba(255, 255, 255, 0.7); padding: 15px; border-radius: 8px; margin-bottom: 15px; border-left: 4px solid #ccc; display: flex; gap: 12px; }
         .skeleton-avatar { width: 40px; height: 40px; border-radius: 50%; animation: skeletonLoading 1.5s infinite ease-in-out; flex-shrink: 0; }
         .skeleton-text { height: 16px; margin-bottom: 10px; border-radius: 4px; animation: skeletonLoading 1.5s infinite ease-in-out; }
         .skeleton-text.short { width: 40%; }
         .skeleton-body { flex-grow: 1; padding-top: 5px; }
 
-        /* 响应式手机端 */
         @media (max-width: 768px) {
             body { padding: 15px 10px; }
             .page-wrapper { flex-direction: column; gap: 15px; }
@@ -197,6 +192,8 @@
             .message-info { flex-direction: column; align-items: flex-start; gap: 8px; }
             .action-btns { width: 100%; }
             .message-item, .reply-item { padding: 10px; }
+            .input-group { flex-direction: column; align-items: stretch; gap: 15px; }
+            .input-group > div { justify-content: space-between; width: 100%; }
         }
     </style>
 </head>
@@ -225,7 +222,7 @@
                 <div class="emoji-picker" id="emojiPicker"></div>
                 
                 <div class="input-group">
-                    <div style="display:flex; gap:10px; align-items:center;">
+                    <div style="display:flex; gap:10px; align-items:center; flex-wrap: wrap;">
                         <button class="emoji-btn" onclick="toggleEmojiPicker()">😀</button>
                         <button id="adminModeBtn" onclick="toggleAdminMode()" style="font-size:0.9em; padding: 4px 12px; border: 1px solid #666; background: none; color: #666;">管理员权限</button>
                         <input type="file" id="imageInput" accept="image/*" style="font-size:0.9em; color:#666;" />
@@ -249,13 +246,46 @@
         <img id="previewImg" src="" alt="预览">
     </div>
 
-    <div class="admin-modal" id="adminModal">
-        <div class="admin-modal-content">
+    <div class="modal-overlay" id="adminModal">
+        <div class="modal-content">
             <h3>请输入管理员密码</h3>
             <input type="password" id="adminPasswordInput" placeholder="输入密码" onkeydown="if(event.key === 'Enter') verifyAdminLogin()">
-            <div class="admin-modal-btns">
+            <div class="modal-btns">
                 <button class="cancel-btn" onclick="closeAdminModal()">取消</button>
                 <button class="confirm-btn" onclick="verifyAdminLogin()">确认</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="editModal">
+        <div class="modal-content">
+            <h3>修改留言</h3>
+            <select id="editTypeSelect" onchange="handleEditTypeChange()" style="margin-bottom: 15px;">
+                <option value="content">修改评论内容</option>
+                <option value="image">修改/移除图片</option>
+                <option value="time">修改发布时间</option>
+                <option value="letter">修改头像字母/数字</option>
+                <option value="color">修改头像背景色</option>
+            </select>
+            
+            <textarea id="editContentInput" rows="3" placeholder="输入新内容"></textarea>
+            
+            <!-- 新增：图片修改区域 -->
+            <div id="editImageContainer" style="display:none; text-align:center; margin-bottom:15px;">
+                <img id="editImagePreview" src="" style="max-width:100%; max-height:150px; border-radius:8px; display:none; margin-bottom:10px; object-fit:contain;">
+                <p id="noImageText" style="color:#999; font-size:0.9em; display:none;">当前没有图片</p>
+                <input type="file" id="editImageFileInput" accept="image/*" style="display:none;">
+                <button class="cancel-btn" onclick="document.getElementById('editImageFileInput').click()" style="margin-bottom:10px; padding: 6px 15px; font-size:0.9em; background-color: #1976d2; color: white; width:100%;">上传新图片</button>
+                <button class="cancel-btn" onclick="removeEditImage()" style="margin-bottom:10px; padding: 6px 15px; font-size:0.9em; background-color: #d32f2f; color: white; display:none; width:100%;" id="removeImageBtn">移除当前图片</button>
+            </div>
+            
+            <input type="datetime-local" id="editTimeInput" style="display:none;">
+            <input type="text" id="editLetterInput" style="display:none;" maxlength="2" placeholder="1-2个字符">
+            <input type="text" id="editColorInput" style="display:none;" placeholder="例如 #ff0000 或 red">
+            
+            <div class="modal-btns">
+                <button class="cancel-btn" onclick="closeEditModal()">取消</button>
+                <button class="confirm-btn" onclick="saveEdit()">保存修改</button>
             </div>
         </div>
     </div>
@@ -276,6 +306,8 @@
 
         let likedMessages = JSON.parse(localStorage.getItem('dorm_liked_messages')) || [];
         let isAdminMode = false;
+        let allMessagesCache = []; 
+        let editingMsgId = null; 
 
         const messageList = document.getElementById('messageList');
         const messageInput = document.getElementById('messageInput');
@@ -289,25 +321,37 @@
         const adminPasswordInput = document.getElementById('adminPasswordInput');
         const adminModeBtn = document.getElementById('adminModeBtn');
         const emojiPicker = document.getElementById('emojiPicker');
+        const editModal = document.getElementById('editModal');
 
         let currentReplyId = null;
         let currentLimit = 5; 
 
-        // 生成头像（支持自定义字母和颜色）
+        // 监听管理员修改图片的选择
+        document.getElementById('editImageFileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(evt) {
+                    document.getElementById('editImagePreview').src = evt.target.result;
+                    document.getElementById('editImagePreview').style.display = 'inline-block';
+                    document.getElementById('noImageText').style.display = 'none';
+                    document.getElementById('removeImageBtn').style.display = 'inline-block';
+                    document.getElementById('editImagePreview').dataset.removed = "false"; 
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
         function generateAvatar(uid, customLetter, customColor) {
             if (!uid) uid = "anonymous";
             const colors = ['#ef5350', '#ab47bc', '#5c6bc0', '#29b6f6', '#26a69a', '#9ccc65', '#ffa726', '#8d6e63'];
             let hash = 0;
             for (let i = 0; i < uid.length; i++) hash = uid.charCodeAt(i) + ((hash << 5) - hash);
-            
-            // 如果管理员没设颜色，就根据 ID 哈希随机选一个；如果设了，就用设的。
             const bgColor = customColor || colors[Math.abs(hash) % colors.length];
             
-            // 如果管理员没设字母，就生成一个随机的数字或大写字母（A-Z, 0-9）
             let letter = customLetter;
             if (!letter) {
                 const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-                // 利用哈希确保同一台设备每次看到的初始字母是一样的
                 letter = chars[Math.abs(hash) % chars.length]; 
             }
 
@@ -330,7 +374,6 @@
             emojiPicker.appendChild(span);
         });
 
-        // 骨架屏渲染
         function renderSkeleton() {
             let skeletonHtml = '';
             for(let i = 0; i < 3; i++) {
@@ -379,6 +422,7 @@
         }
 
         function createMessageHTML(msg, isReply = false) {
+            const isOwner = msg.device_id === deviceId;
             const timeStr = formatRelativeTime(msg.created_at);
             const safeContent = linkify(msg.content);
             const avatarHtml = generateAvatar(msg.device_id, msg.avatar_letter, msg.avatar_color);
@@ -394,10 +438,8 @@
 
             if (isAdminMode) {
                 actionHtml = `
-                    <button class="admin-btn" onclick="deleteMessage(${msg.id})">删除</button>
-                    <button class="admin-btn" onclick="editMessageTime(${msg.id}, '${msg.created_at}')">改时间</button>
-                    <button class="admin-btn" onclick="editMessageAvatar(${msg.id}, '${msg.avatar_letter || ''}')">改头像字母</button>
-                    <button class="admin-btn" onclick="editMessageColor(${msg.id}, '${msg.avatar_color || ''}')">改头像颜色</button>
+                    <button class="admin-btn" onclick="deleteMessageAdmin(${msg.id})">删除</button>
+                    <button class="admin-btn" onclick="openEditModal(${msg.id})">修改</button>
                 `;
             } else {
                 actionHtml = `
@@ -405,6 +447,10 @@
                     <button onclick="prepareReply(${mainMsgId}, '${escapeHTML(msg.author)}')">💬 回复</button>
                     <button onclick="copyMessage(this)" data-content="${safeContentAttr}">📋 复制</button>
                 `;
+                
+                if (isOwner) {
+                    actionHtml += `<button class="delete-btn" style="color: red; border-color: #ffcdd2;" onclick="deleteMessageUser(${msg.id})">删除</button>`;
+                }
             }
 
             let imageHtml = '';
@@ -430,7 +476,7 @@
 
         async function loadMessages(isLoadMore = false) {
             if (!isLoadMore) {
-                renderSkeleton(); // 首次加载显示骨架屏
+                renderSkeleton();
                 currentLimit = 5;
             } else {
                 loadMoreBtn.textContent = '加载中...';
@@ -449,6 +495,7 @@
 
                 if (mainMessages.length === 0 && !isLoadMore) {
                     messageList.innerHTML = '<p style="text-align:center; color:#999;">暂时还没有留言，快来抢沙发吧！</p>';
+                    allMessagesCache = [];
                     return;
                 }
 
@@ -460,6 +507,8 @@
                     if (replyError) throw replyError;
                     replies = replyData;
                 }
+
+                allMessagesCache = [...mainMessages, ...replies];
 
                 messageList.innerHTML = ''; 
                 
@@ -526,42 +575,152 @@
 
         function closeAdminModal() { adminModal.style.display = 'none'; }
 
-        async function editMessageTime(msgId, currentTime) {
-            const date = new Date(currentTime);
+        function openEditModal(msgId) {
+            const msg = allMessagesCache.find(m => m.id === msgId);
+            if (!msg) return;
+
+            editingMsgId = msgId;
+            
+            document.getElementById('editTypeSelect').value = 'content';
+            document.getElementById('editContentInput').value = msg.content;
+            
+            const date = new Date(msg.created_at);
             const isoStr = date.toISOString().slice(0, 16);
-            const newTime = prompt("请输入新的时间 (格式: YYYY-MM-DDTHH:mm):", isoStr);
-            if (newTime) {
-                try {
-                    const { error } = await supabaseClient.from('messages').update({ created_at: new Date(newTime).toISOString() }).eq('id', msgId);
-                    if (error) throw error;
-                    loadMessages(true);
-                } catch (error) { alert('修改时间失败：' + error.message); }
+            document.getElementById('editTimeInput').value = isoStr;
+            
+            document.getElementById('editLetterInput').value = msg.avatar_letter || '';
+            document.getElementById('editColorInput').value = msg.avatar_color || '';
+
+            // 初始化图片相关
+            const imgPreview = document.getElementById('editImagePreview');
+            const noImageText = document.getElementById('noImageText');
+            const removeBtn = document.getElementById('removeImageBtn');
+            document.getElementById('editImageFileInput').value = '';
+            
+            if (msg.image_url) {
+                imgPreview.src = msg.image_url;
+                imgPreview.style.display = 'inline-block';
+                noImageText.style.display = 'none';
+                removeBtn.style.display = 'inline-block';
+                imgPreview.dataset.removed = "false";
+            } else {
+                imgPreview.src = '';
+                imgPreview.style.display = 'none';
+                noImageText.style.display = 'block';
+                removeBtn.style.display = 'none';
+                imgPreview.dataset.removed = "false";
+            }
+
+            handleEditTypeChange();
+            editModal.style.display = 'flex';
+        }
+
+        function closeEditModal() {
+            editModal.style.display = 'none';
+            editingMsgId = null;
+        }
+
+        function handleEditTypeChange() {
+            const type = document.getElementById('editTypeSelect').value;
+            
+            document.getElementById('editContentInput').style.display = 'none';
+            document.getElementById('editImageContainer').style.display = 'none';
+            document.getElementById('editTimeInput').style.display = 'none';
+            document.getElementById('editLetterInput').style.display = 'none';
+            document.getElementById('editColorInput').style.display = 'none';
+
+            if (type === 'content') document.getElementById('editContentInput').style.display = 'block';
+            if (type === 'image') document.getElementById('editImageContainer').style.display = 'block';
+            if (type === 'time') document.getElementById('editTimeInput').style.display = 'block';
+            if (type === 'letter') document.getElementById('editLetterInput').style.display = 'block';
+            if (type === 'color') document.getElementById('editColorInput').style.display = 'block';
+        }
+
+        // 管理员：移除图片
+        function removeEditImage() {
+            document.getElementById('editImageFileInput').value = ''; 
+            document.getElementById('editImagePreview').src = '';
+            document.getElementById('editImagePreview').style.display = 'none';
+            document.getElementById('noImageText').style.display = 'block';
+            document.getElementById('removeImageBtn').style.display = 'none';
+            document.getElementById('editImagePreview').dataset.removed = "true";
+        }
+
+        async function saveEdit() {
+            if (!editingMsgId) return;
+            
+            const type = document.getElementById('editTypeSelect').value;
+            let updateData = {};
+
+            if (type === 'content') {
+                const val = document.getElementById('editContentInput').value.trim();
+                if (!val) return alert("内容不能为空");
+                updateData = { content: val };
+            } else if (type === 'time') {
+                const val = document.getElementById('editTimeInput').value;
+                if (!val) return alert("时间不能为空");
+                updateData = { created_at: new Date(val).toISOString() };
+            } else if (type === 'letter') {
+                const val = document.getElementById('editLetterInput').value.trim();
+                if (!val) return alert("字母不能为空");
+                updateData = { avatar_letter: val };
+            } else if (type === 'color') {
+                const val = document.getElementById('editColorInput').value.trim();
+                if (!val) return alert("颜色不能为空");
+                updateData = { avatar_color: val };
+            } else if (type === 'image') {
+                const fileInput = document.getElementById('editImageFileInput');
+                const file = fileInput.files[0];
+                const isRemoved = document.getElementById('editImagePreview').dataset.removed === "true";
+
+                if (file) {
+                    if (file.size > 2 * 1024 * 1024) return alert('图片不能超过 2MB 哦！');
+                    submitBtn.disabled = true; // 借用一下禁止点击
+                    try {
+                        const filePath = `${Date.now()}-${file.name}`;
+                        const { error: uploadError } = await supabaseClient.storage.from('message-images').upload(filePath, file);
+                        if (uploadError) throw uploadError;
+                        const { data: urlData } = supabaseClient.storage.from('message-images').getPublicUrl(filePath);
+                        updateData = { image_url: urlData.publicUrl };
+                    } catch (err) {
+                        submitBtn.disabled = false;
+                        return alert('图片上传失败：' + err.message);
+                    }
+                } else if (isRemoved) {
+                    updateData = { image_url: null };
+                } else {
+                    // 没选新图，也没点移除，直接关闭
+                    return closeEditModal(); 
+                }
+            }
+
+            try {
+                const { error } = await supabaseClient.from('messages').update(updateData).eq('id', editingMsgId);
+                if (error) throw error;
+                closeEditModal();
+                loadMessages(true);
+            } catch (error) { 
+                alert('修改失败：' + error.message); 
+            } finally {
+                submitBtn.disabled = false;
             }
         }
 
-        async function editMessageAvatar(msgId, currentLetter) {
-            const newLetter = prompt("请输入新的头像字母 (1-2个字符):", currentLetter);
-            if (newLetter !== null) {
-                try {
-                    const { error } = await supabaseClient.from('messages').update({ avatar_letter: newLetter.trim() }).eq('id', msgId);
-                    if (error) throw error;
-                    loadMessages(true);
-                } catch (error) { alert('修改失败：' + error.message); }
-            }
+        async function deleteMessageUser(msgId) {
+            if (!confirm('确定要删除这条留言吗？')) return;
+            try {
+                const { error, count } = await supabaseClient.from('messages')
+                    .delete({ count: 'exact' })
+                    .eq('id', msgId)
+                    .eq('device_id', deviceId);
+                
+                if (error) throw error;
+                if (count === 0) alert('删除失败：您不是发布者或留言已不存在。');
+                else loadMessages(true);
+            } catch (error) { alert('删除失败：' + error.message); }
         }
 
-        async function editMessageColor(msgId, currentColor) {
-            const newColor = prompt("请输入新的头像背景色 (支持十六进制如 #ff0000 或颜色单词如 red):", currentColor);
-            if (newColor !== null) {
-                try {
-                    const { error } = await supabaseClient.from('messages').update({ avatar_color: newColor.trim() }).eq('id', msgId);
-                    if (error) throw error;
-                    loadMessages(true);
-                } catch (error) { alert('修改失败：' + error.message); }
-            }
-        }
-
-        async function deleteMessage(msgId) {
+        async function deleteMessageAdmin(msgId) {
             if (!confirm('管理员确认要删除这条留言吗？')) return;
             try {
                 const { error } = await supabaseClient.from('messages').delete().eq('id', msgId);
