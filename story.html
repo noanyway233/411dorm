@@ -3,190 +3,232 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>这是怎么来的 - 411寝室</title>
+    <title>宿舍图片 - 411寝室</title>
     <link rel="icon" href="icon.ico" type="image/x-icon">
     
     <style>
-        html {
-            scroll-behavior: smooth; 
-        }
-
+        html { scroll-behavior: smooth; }
         body {
-            background-image: url('background.png'); 
+            /* 修改了背景路径 */
+            background-image: url('assets/background.png'); 
             background-size: cover;
             background-position: center;
             background-attachment: fixed;
-            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Microsoft YaHei", sans-serif;
             color: #333333;
             margin: 0;
-            padding: 40px 20px;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
             display: flex;
-            justify-content: center;
+            flex-direction: column;
+            align-items: center;
         }
 
-        .page-wrapper {
+        /* 顶部悬浮导航栏 */
+        .top-navbar {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            padding: 10px 30px;
+            border-radius: 50px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
             display: flex;
-            max-width: 1100px;
-            width: 100%;
             gap: 20px;
+            z-index: 1000;
+            border: 1px solid rgba(255,255,255,0.5);
         }
 
-        .sidebar {
-            background-color: rgba(255, 255, 255, 0.85);
-            padding: 30px 20px;
-            border-radius: 15px;
-            width: 200px;
-            flex-shrink: 0;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-            height: fit-content;
-            position: sticky;
-            top: 40px;
-        }
-
-        .sidebar a {
-            display: block;
-            font-size: 1.2em;
-            font-weight: bold;
-            color: #333333;
+        .top-navbar a {
             text-decoration: none;
-            padding: 15px 10px;
-            border-radius: 8px;
-            margin-bottom: 10px;
-            transition: background-color 0.3s, color 0.3s;
+            color: #666;
+            font-weight: 500;
+            font-size: 1.05em;
+            padding: 8px 16px;
+            border-radius: 30px;
+            transition: all 0.3s ease;
         }
 
-        .sidebar a:hover {
-            background-color: #e0e0e0;
-            color: #000000;
+        .top-navbar a:hover {
+            color: #111;
+            background: rgba(0,0,0,0.05);
         }
 
-        .container {
-            background-color: rgba(255, 255, 255, 0.85); 
-            padding: 40px 50px;
-            border-radius: 15px; 
-            flex-grow: 1;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-            margin-bottom: 50vh; 
+        .top-navbar a.active {
+            color: #fff;
+            background: #333;
+            font-weight: bold;
         }
 
-        .header {
+        /* 首屏 Hero 区域 */
+        .hero-section {
+            min-height: 40vh; /* 稍微缩短一点，让图片更快露出来 */
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
             text-align: center;
-            margin-bottom: 30px;
-        }
-        
-        .header h1 {
-            color: #666666;
-            font-size: 2em;
-            margin: 0 0 10px 0;
-            font-weight: normal;
+            padding: 0 20px;
+            box-sizing: border-box;
+            margin-top: 80px;
         }
 
-        .header a {
-            text-decoration: none;
-            color: inherit;
-            transition: color 0.3s;
+        .hero-section h1 {
+            font-size: 4em;
+            color: #111;
+            margin: 0 0 15px 0;
+            font-weight: 700;
+            letter-spacing: -2px;
+            text-shadow: 0 5px 20px rgba(255,255,255,0.8);
+            animation: fadeInDown 1s ease;
         }
 
-        .header a:hover {
-            color: #333333;
-            text-decoration: underline;
-        }
-
-        .header .date {
-            color: #999999;
-            font-size: 1em;
-        }
-
-        .section-title {
-            font-size: 2.5em;
-            font-weight: bold;
-            margin-top: 30px;
-            margin-bottom: 20px;
+        .hero-section .date {
+            color: #666;
+            font-size: 1.1em;
             letter-spacing: 2px;
+            text-transform: uppercase;
+            font-weight: 500;
+            animation: fadeInUp 1s ease 0.2s both;
         }
 
-        .content p {
-            font-size: 1.2em;
-            line-height: 1.6;
-            margin-bottom: 15px;
+        /* 内容卡片区域 */
+        .content-wrapper {
+            width: 100%;
+            max-width: 800px; /* 图片页宽度稍微收窄一点，更聚焦 */
+            padding: 0 20px;
+            box-sizing: border-box;
+            margin-bottom: 80px;
         }
 
-        .scroll-animate {
-            opacity: 0;
-            transform: translateY(50px);
-            transition: all 1s cubic-bezier(0.25, 1, 0.5, 1);
+        .card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.06);
+            margin-bottom: 40px;
+            border: 1px solid rgba(255,255,255,0.6);
         }
 
-        .scroll-animate.active {
-            opacity: 1;
-            transform: translateY(0);
+        /* 图片单列排版容器 */
+        .gallery-container {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
         }
 
-        .modal-btn:hover {
-            background-color: #333333;
+        .image-block {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
         }
-        
+
+        .image-block img {
+            width: 100%;
+            max-height: 600px;
+            object-fit: contain; /* 保持图片比例 */
+            border-radius: 16px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .image-block img:hover {
+            transform: scale(1.02); /* 鼠标放上去微微放大 */
+        }
+
+        .image-caption {
+            margin-top: 15px;
+            font-size: 1.1em;
+            color: #555;
+            font-weight: 500;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+
+        /* 页脚 */
+        .footer {
+            width: 100%;
+            text-align: center;
+            padding: 40px 20px;
+            background: rgba(255,255,255,0.4);
+            backdrop-filter: blur(10px);
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .footer-slogan {
+            font-size: 1.1em;
+            font-weight: 500;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
         @media (max-width: 768px) {
-            body { padding: 15px 10px; }
-            .page-wrapper { flex-direction: column; gap: 15px; }
-            .sidebar {
-                width: 100%; position: static; display: flex; 
-                justify-content: space-around; padding: 10px; box-sizing: border-box;
-            }
-            .sidebar a { margin-bottom: 0; padding: 10px; font-size: 1em; }
-            .container { padding: 20px 15px; width: 100%; box-sizing: border-box; margin-bottom: 50px; }
-            .message-info { flex-direction: column; align-items: flex-start; gap: 8px; }
-            .action-btns { width: 100%; }
-            .message-item, .reply-item { padding: 10px; }
+            .top-navbar { width: 90%; padding: 10px; gap: 5px; justify-content: space-around; top: 10px; }
+            .top-navbar a { font-size: 0.85em; padding: 6px 8px; }
+            .hero-section h1 { font-size: 2.8em; }
+            .card { padding: 20px; border-radius: 16px; }
+            .image-block img { border-radius: 12px; }
+            .image-caption { font-size: 1em; }
         }
-
-    </style>
-</head>
-<body>
     </style>
 </head>
 <body>
 
-    <div class="page-wrapper">
-        
-        <div class="sidebar">
-            <a href="index.html">主 页</a>
-            <a href="story.html">这是怎么来的</a>
-            <a href="board.html">写点什么吧</a>
-        </div>
-
-        <div class="container">
-            <div class="header">
-                <h1>
-                    <a href="https://www.ccw.site/detail/6af8655ae45b284a7a2a5c97?inviteCode=MWbwkgkrnuS5N0t3" title="概念版">这是怎么来的</a>
-                </h1>
-                <div class="date">发表于 2026-11-14</div>
-            </div>
-
-            <div class="section scroll-animate">
-                <div class="section-title">这是怎么来的:</div>
-                <div class="content">
-                    <p>这个网站是一位朋友让我做的,为了满足他的"猎奇心理",于是这个网站就诞生了(deepseek编写)</p>
-                </div>
-            </div>
-        </div>
-
+    <!-- 顶部导航 -->
+    <div class="top-navbar">
+        <a href="index.html">主页</a>
+        <a href="story.html" class="active">宿舍图片</a>
+        <a href="board.html">写点什么吧</a>
     </div>
 
-    <script>
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('active');
-                }
-            });
-        }, {
-            threshold: 0.1
-        });
+    <!-- 首屏 -->
+    <div class="hero-section">
+        <h1>宿舍图片</h1>
+        <div class="date">发表于 2026-11-28</div>
+    </div>
 
-        document.querySelectorAll('.scroll-animate').forEach((el) => {
-            observer.observe(el);
-        });
-    </script>
+    <!-- 图片展示区 -->
+    <div class="content-wrapper">
+        <div class="card">
+            <div class="gallery-container">
+                
+                <!-- 图1 -->
+                <div class="image-block">
+                    <img src="assets/dorm_bathroom1.jpg" alt="宿舍浴室 1" loading="lazy">
+                    <div class="image-caption">411填海阁</div>
+                </div>
+
+                <!-- 图2 -->
+                <div class="image-block">
+                    <img src="assets/dorm_bathroom2.jpg" alt="宿舍浴室 2" loading="lazy">
+                    <div class="image-caption">411填海阁</div>
+                </div>
+
+                <!-- 图3 -->
+                <div class="image-block">
+                    <img src="assets/dorm1.jpg" alt="宿舍内景" loading="lazy">
+                    <div class="image-caption">“萧炎”拔剑四顾心茫然</div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <div class="footer">
+        <div class="footer-slogan">"三年同寝，是一起长大的缘分。"</div>
+        <div>© 2026 411寝室 版权所有</div>
+    </div>
+
 </body>
 </html>
