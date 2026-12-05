@@ -5,1142 +5,128 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>写点什么吧 - 411寝室</title>
     <link rel="icon" href="icon.ico" type="image/x-icon">
-    
-    <style>
-        html { scroll-behavior: smooth; }
-        body {
-            background-image: url('assets/background.png'); 
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Microsoft YaHei", sans-serif;
-            color: #333;
-            margin: 0;
-            padding: 0;
-            -webkit-font-smoothing: antialiased;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            background-color: rgba(255, 255, 255, 0.2); 
-        }
-
-        /* 顶部悬浮导航栏 */
-        .top-navbar {
-            position: fixed;
-            top: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(255, 255, 255, 0.8);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            padding: 8px 24px;
-            border-radius: 50px;
-            box-shadow: 0 8px 32px rgba(0,0,0,0.08);
-            display: flex;
-            gap: 15px;
-            z-index: 1000;
-            border: 1px solid rgba(255,255,255,0.6);
-        }
-
-        .top-navbar a {
-            text-decoration: none;
-            color: #666;
-            font-weight: 500;
-            font-size: 1rem;
-            padding: 8px 16px;
-            border-radius: 30px;
-            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-        }
-
-        .top-navbar a:hover { color: #111; background: rgba(0,0,0,0.04); }
-        .top-navbar a.active { color: #fff; background: #111; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
-
-        /* 首屏 Hero 区域 */
-        .hero-section {
-            min-height: 35vh;
-            width: 100%;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-            padding: 0 20px;
-            box-sizing: border-box;
-            margin-top: 80px;
-        }
-
-        .hero-section h1 {
-            font-size: 3.5em;
-            color: #111;
-            margin: 0 0 10px 0;
-            font-weight: 800;
-            letter-spacing: -1.5px;
-            text-shadow: 0 4px 20px rgba(255,255,255,0.9);
-            animation: fadeInDown 0.8s ease;
-        }
-
-        .hero-section .subtitle {
-            color: #555;
-            font-size: 1.1em;
-            letter-spacing: 3px;
-            font-weight: 600;
-            text-transform: uppercase;
-            animation: fadeInUp 0.8s ease 0.2s both;
-        }
-
-        /* 主体内容容器 */
-        .content-wrapper {
-            width: 100%;
-            max-width: 860px;
-            padding: 0 20px;
-            box-sizing: border-box;
-            margin-bottom: 100px;
-        }
-
-        /* 发布输入框 */
-        .composer-card {
-            background: #ffffff;
-            border-radius: 20px;
-            padding: 24px;
-            box-shadow: 0 12px 32px rgba(0,0,0,0.06);
-            margin-bottom: 30px;
-            position: relative;
-            transition: transform 0.3s, box-shadow 0.3s;
-        }
-
-        .composer-card:focus-within {
-            transform: translateY(-2px);
-            box-shadow: 0 16px 40px rgba(0,0,0,0.08);
-        }
-
-        .reply-hint {
-            display: none;
-            background: #f0f7ff;
-            color: #0066cc;
-            padding: 10px 16px;
-            border-radius: 10px;
-            margin-bottom: 16px;
-            font-size: 0.9em;
-            font-weight: 500;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        /* 富文本输入区调整 */
-        .rich-textarea {
-            width: 100%;
-            min-height: 90px;
-            max-height: 250px;
-            overflow-y: auto;
-            font-size: 1.1em;
-            line-height: 1.8; 
-            border: none;
-            background: transparent;
-            outline: none;
-            color: #111;
-            word-break: break-all;
-            padding-top: 5px; 
-        }
-        .rich-textarea:empty::before {
-            content: attr(placeholder);
-            color: #aaa;
-            pointer-events: none;
-            display: block;
-        }
-        
-        .rich-textarea::-webkit-scrollbar { width: 6px; }
-        .rich-textarea::-webkit-scrollbar-thumb { background: #ddd; border-radius: 4px; }
-
-        .composer-tools {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-top: 16px;
-            border-top: 1px solid #f0f0f0;
-            padding-top: 16px;
-        }
-
-        .tools-left { display: flex; gap: 12px; align-items: center; }
-
-        /* 工具小按钮 */
-        .tool-btn {
-            background: #f5f5f5; border: none; color: #555; width: 36px; height: 36px; 
-            border-radius: 50%; display: flex; justify-content: center; align-items: center;
-            font-size: 1.2em; cursor: pointer; transition: all 0.2s;
-        }
-        .tool-btn:hover { background: #ebebeb; color: #111; transform: scale(1.05); }
-
-        /* 图片上传按钮图标 */
-        .custom-upload-btn {
-            background: #f5f5f5; border: none; width: 36px; height: 36px; 
-            border-radius: 50%; display: flex; justify-content: center; align-items: center;
-            cursor: pointer; transition: all 0.2s;
-            background-image: url('assets/emoji/Framed picture.png');
-            background-size: 22px 22px;
-            background-position: center;
-            background-repeat: no-repeat;
-        }
-        .custom-upload-btn:hover { background-color: #ebebeb; transform: scale(1.05); }
-
-        .admin-toggle {
-            background: transparent; border: 1px solid #e0e0e0; color: #888; 
-            padding: 6px 14px; border-radius: 20px; font-size: 0.85em; font-weight: 500; cursor: pointer;
-            transition: all 0.2s;
-        }
-        .admin-toggle:hover { background: #f5f5f5; color: #111; border-color: #ccc; }
-
-        /* 主发布按钮 */
-        .submit-btn {
-            background: #111; color: #fff; border: none; padding: 10px 28px;
-            font-size: 1em; font-weight: 600; border-radius: 30px; cursor: pointer;
-            transition: all 0.3s;
-        }
-        .submit-btn:hover { background: #333; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
-        .submit-btn:disabled { background: #ccc; cursor: not-allowed; transform: none; box-shadow: none; }
-
-        /* 表情包面板 */
-        .emoji-picker {
-            display: none; position: absolute; bottom: 70px; left: 20px; background: white; 
-            border: 1px solid #f0f0f0; border-radius: 16px; padding: 15px; width: 320px;
-            max-height: 250px; 
-            overflow-y: auto;  
-            box-shadow: 0 15px 40px rgba(0,0,0,0.1); z-index: 100; grid-template-columns: repeat(5, 1fr); gap: 10px;
-        }
-        .emoji-picker::-webkit-scrollbar { width: 6px; }
-        .emoji-picker::-webkit-scrollbar-thumb { background: #ddd; border-radius: 4px; }
-        
-        .emoji-picker img {
-            width: 100%; height: 45px; object-fit: contain;
-            cursor: pointer; transition: transform 0.15s; border-radius: 6px;
-        }
-        .emoji-picker img:hover { transform: scale(1.2); background: #f5f5f5; }
-
-        /* 留言列表 */
-        .message-list { display: flex; flex-direction: column; gap: 16px; }
-
-        .message-item {
-            background: #ffffff;
-            padding: 24px;
-            border-radius: 20px;
-            display: flex; 
-            gap: 16px;
-            align-items: flex-start;
-            box-shadow: 0 4px 16px rgba(0,0,0,0.03);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-            animation: fadeInUp 0.5s ease backwards;
-        }
-        
-        .message-item:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 12px 30px rgba(0,0,0,0.07);
-        }
-
-        .avatar {
-            width: 46px; height: 46px; border-radius: 50%; display: flex; 
-            justify-content: center; align-items: center; color: white; 
-            font-size: 1.25em; font-weight: 700; flex-shrink: 0;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-        }
-        
-        .message-body { flex-grow: 1; overflow: hidden; }
-
-        .message-info { 
-            margin-bottom: 6px; 
-            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
-        }
-        
-        .author-wrap { display: flex; align-items: baseline; gap: 8px; }
-        .message-author { font-weight: 700; color: #111; font-size: 1.05em; }
-        .message-time { color: #999; font-size: 0.85em; }
-        
-        .action-btns { display: flex; gap: 6px; flex-wrap: wrap; }
-        
-        /* 操作小按钮 */
-        .action-btns button {
-            padding: 4px 10px; font-size: 0.85em; font-weight: 500;
-            background: transparent; color: #888; 
-            border: 1px solid transparent; border-radius: 6px;
-            cursor: pointer; transition: all 0.2s;
-        }
-        .action-btns button:hover { background: #f5f5f5; color: #111; }
-        
-        .action-btns .like-btn:hover { color: #ff9800; background: #fff8e1; }
-        .action-btns .admin-btn { color: #d32f2f; background: #ffebee; }
-        .action-btns .admin-btn:hover { background: #d32f2f; color: white; }
-        .action-btns .delete-btn:hover { color: #d32f2f; background: #ffebee; }
-
-        .message-content { 
-            font-size: 1.05em; line-height: 1.6; color: #333; 
-            word-break: break-all; white-space: pre-wrap; 
-            margin-top: 4px;
-        }
-        .message-content a { color: #0066cc; text-decoration: none; font-weight: 500; transition: opacity 0.2s; }
-        .message-content a:hover { opacity: 0.7; text-decoration: underline; }
-
-        /* 表情包图文混排样式 */
-        .inline-emoji {
-            display: inline-block;
-            width: 1.5em; 
-            height: 1.5em;
-            vertical-align: -0.45em; 
-            margin: 0 3px;
-            object-fit: contain;
-        }
-
-        .message-img { margin-top: 12px; max-width: 100%; max-height: 280px; border-radius: 12px; cursor: pointer; object-fit: cover; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
-        
-        /* 嵌套回复 */
-        .replies-container { 
-            margin-top: 16px; padding: 16px; background: #fafafa; 
-            border-radius: 12px; display: flex; flex-direction: column; gap: 12px;
-        }
-        .reply-item { display: flex; gap: 12px; align-items: flex-start; }
-        .reply-item .avatar { width: 32px; height: 32px; font-size: 0.9em; box-shadow: none; }
-        .reply-item .message-author { font-size: 0.95em; }
-        .reply-item .message-content { font-size: 0.95em; color: #444; }
-        .reply-item .action-btns button { font-size: 0.8em; padding: 2px 6px; }
-
-        /* 骨架屏 */
-        @keyframes skeletonLoading { 0% { background-color: #f0f0f0; } 50% { background-color: #fafafa; } 100% { background-color: #f0f0f0; } }
-        .skeleton-item { background: #fff; padding: 24px; border-radius: 20px; margin-bottom: 16px; display: flex; gap: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.02); }
-        .skeleton-avatar { width: 46px; height: 46px; border-radius: 50%; animation: skeletonLoading 1.5s infinite ease-in-out; flex-shrink: 0; }
-        .skeleton-text { height: 16px; margin-bottom: 10px; border-radius: 4px; animation: skeletonLoading 1.5s infinite ease-in-out; }
-        .skeleton-text.short { width: 30%; }
-        .skeleton-body { flex-grow: 1; padding-top: 5px; }
-
-        #status { font-size: 0.9em; color: #888; margin-left: 10px; }
-
-        /* 加载更多 */
-        .load-more-btn {
-            display: none; width: 100%; background: transparent; color: #666; 
-            border: 1px solid #e0e0e0; margin-top: 24px; padding: 12px;
-            border-radius: 12px; font-size: 0.95em; font-weight: 500;
-            transition: all 0.2s;
-        }
-        .load-more-btn:hover { background: #f5f5f5; color: #111; }
-
-        /* 弹窗系统 */
-        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); backdrop-filter: blur(8px); z-index: 10000; justify-content: center; align-items: center; opacity: 0; transition: opacity 0.3s; }
-        .modal-overlay.show { display: flex; opacity: 1; }
-        .modal-content { background: #fff; padding: 30px; border-radius: 24px; width: 90%; max-width: 420px; box-shadow: 0 24px 60px rgba(0,0,0,0.2); text-align: center; transform: scale(0.95); transition: transform 0.3s; position: relative; }
-        .modal-overlay.show .modal-content { transform: scale(1); }
-        
-        .modal-content h3 { color: #111; font-size: 1.4em; margin-top: 0; margin-bottom: 24px; font-weight: 700; }
-        .modal-content input, .modal-content select { width: 100%; padding: 14px; margin-bottom: 20px; border: 1px solid #e0e0e0; border-radius: 12px; font-size: 1em; box-sizing: border-box; font-family: inherit; outline: none; background: #fafafa; transition: all 0.2s; }
-        .modal-content input:focus, .modal-content select:focus { border-color: #111; background: #fff; }
-
-        /* 管理员修改用到的富文本框 */
-        .edit-rich-textarea {
-            width: 100%;
-            min-height: 100px;
-            max-height: 200px;
-            overflow-y: auto;
-            padding: 14px;
-            margin-bottom: 10px;
-            border: 1px solid #e0e0e0;
-            border-radius: 12px;
-            font-size: 1em;
-            box-sizing: border-box;
-            outline: none;
-            background: #fafafa;
-            transition: all 0.2s;
-            color: #111;
-            word-break: break-all;
-            text-align: left;
-            line-height: 1.6;
-        }
-        .edit-rich-textarea:focus { border-color: #111; background: #fff; }
-        .edit-rich-textarea:empty::before { content: attr(placeholder); color: #aaa; pointer-events: none; display: block; }
-        
-        /* 修改弹窗内的表情包面板 */
-        .edit-emoji-picker {
-            display: none; position: absolute; top: 120px; left: 50%; transform: translateX(-50%); background: white; 
-            border: 1px solid #f0f0f0; border-radius: 16px; padding: 15px; width: 320px;
-            max-height: 250px; overflow-y: auto;  
-            box-shadow: 0 15px 40px rgba(0,0,0,0.2); z-index: 1000; grid-template-columns: repeat(5, 1fr); gap: 10px;
-        }
-        .edit-emoji-picker::-webkit-scrollbar { width: 6px; }
-        .edit-emoji-picker::-webkit-scrollbar-thumb { background: #ddd; border-radius: 4px; }
-        .edit-emoji-picker img { width: 100%; height: 45px; object-fit: contain; cursor: pointer; transition: transform 0.15s; border-radius: 6px; }
-        .edit-emoji-picker img:hover { transform: scale(1.2); background: #f5f5f5; }
-
-        .modal-btns { display: flex; justify-content: space-between; gap: 12px; margin-top: 20px; }
-        .modal-btns button { flex: 1; padding: 14px; font-size: 1em; border-radius: 12px; font-weight: 600; border: none; cursor: pointer; transition: all 0.2s; }
-        .cancel-btn { background-color: #f5f5f5; color: #333; }
-        .cancel-btn:hover { background-color: #e5e5e5; }
-        .confirm-btn { background-color: #111; color: white; }
-        .confirm-btn:hover { background-color: #333; }
-        
-        .image-preview-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 10001; justify-content: center; align-items: center; backdrop-filter: blur(10px); }
-        .image-preview-modal img { max-width: 95%; max-height: 95%; border-radius: 12px; object-fit: contain; box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
-
-        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
-        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-
-        /* 手机端适配 */
-        @media (max-width: 768px) {
-            .top-navbar { width: 92%; padding: 8px; gap: 4px; justify-content: space-around; top: 10px; }
-            .top-navbar a { font-size: 0.9em; padding: 8px 12px; }
-            .hero-section h1 { font-size: 2.5em; }
-            .composer-card { padding: 20px; border-radius: 16px; }
-            .composer-tools { flex-direction: column; align-items: stretch; gap: 16px; }
-            .tools-left { justify-content: flex-start; }
-            .submit-btn { width: 100%; padding: 12px; }
-            .message-item { padding: 20px; border-radius: 16px; gap: 12px; }
-            .avatar { width: 40px; height: 40px; font-size: 1.1em; }
-            .message-info { flex-direction: column; align-items: flex-start; gap: 8px; }
-            .action-btns { width: 100%; }
-            .replies-container { padding: 12px; margin-top: 12px; }
-            
-            .emoji-picker { width: calc(100% - 40px); left: 20px; grid-template-columns: repeat(4, 1fr); }
-            .edit-emoji-picker { width: 90%; left: 5%; transform: none; top: 140px; }
-        }
-    </style>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/board.css">
 </head>
 <body>
 
-    <div class="top-navbar">
+    <nav class="top-nav">
         <a href="index.html">主页</a>
         <a href="story.html">宿舍图片</a>
         <a href="board.html" class="active">写点什么吧</a>
-    </div>
+    </nav>
 
-    <div class="hero-section">
-        <h1>写点什么吧</h1>
-        <div class="subtitle">匿名留言板</div>
-    </div>
+    <main class="main-container">
+        <header class="hero">
+            <h1>写点什么吧</h1>
+            <p>留下你的足迹，记录这一刻</p>
+        </header>
 
-    <div class="content-wrapper">
-        <div class="composer-card">
+        <section class="composer">
             <div class="reply-hint" id="replyHint">
                 <span id="replyText">正在回复...</span>
-                <span style="cursor:pointer; font-weight:bold; padding: 0 5px;" onclick="cancelReply()">✖</span>
+                <button class="cancel-reply" onclick="cancelReply()">取消</button>
             </div>
             
-            <div id="messageInput" class="rich-textarea" contenteditable="true" placeholder="留下你的足迹...（支持发送链接与表情包）"></div>
+            <div class="input-wrapper">
+                <div id="messageInput" class="rich-textarea" contenteditable="true" placeholder="分享你的想法..."></div>
+                
+                <div class="toolbar">
+                    <div class="tools">
+                        <button class="icon-btn" id="emojiBtn" onclick="toggleEmojiPicker(event)" title="表情包">
+                            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg>
+                        </button>
+                        <button class="icon-btn" onclick="document.getElementById('imageInput').click()" title="上传图片">
+                            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                        </button>
+                        <button class="text-btn" id="adminModeBtn" onclick="toggleTerminal()">终端</button>
+                    </div>
+                    <div class="actions">
+                        <span id="status"></span>
+                        <button class="submit-btn" id="submitBtn" onclick="postMessage()" disabled>发表</button>
+                    </div>
+                </div>
+            </div>
+            
+            <input type="file" id="imageInput" accept="image/*" multiple style="display:none;" />
             <div class="emoji-picker" id="emojiPicker"></div>
-            
-            <div class="composer-tools">
-                <div class="tools-left">
-                    <button class="tool-btn" id="emojiBtn" onclick="toggleEmojiPicker(event)" title="表情包" style="background-image: url('assets/emoji/Sparkles.png'); background-size: 20px 20px; background-position: center; background-repeat: no-repeat;"></button>
-                    <button class="custom-upload-btn" onclick="document.getElementById('imageInput').click()" title="上传图片"></button>
-                    <input type="file" id="imageInput" accept="image/*" style="display:none;" />
-                    <button class="admin-toggle" id="adminModeBtn" onclick="toggleAdminMode()">管理员权限</button>
-                </div>
-                <div style="display: flex; align-items: center;">
-                    <button class="submit-btn" id="submitBtn" onclick="postMessage()">发 表</button>
-                    <span id="status"></span>
-                </div>
-            </div>
-        </div>
+        </section>
 
-        <div class="message-list" id="messageList"></div>
+        <section class="message-list" id="messageList"></section>
         <button class="load-more-btn" id="loadMoreBtn" onclick="loadMore()">加载更多留言</button>
-    </div>
+    </main>
 
-    <div class="image-preview-modal" id="imagePreview" onclick="this.style.display='none'">
+    <div class="modal-overlay" id="imagePreview" onclick="this.classList.remove('show')">
         <img id="previewImg" src="" alt="预览">
     </div>
 
     <div class="modal-overlay" id="adminModal">
-        <div class="modal-content">
+        <div class="modal-box">
             <h3>管理员验证</h3>
-            <input type="password" id="adminPasswordInput" placeholder="请输入管理密码" onkeydown="if(event.key === 'Enter') verifyAdminLogin()">
-            <div class="modal-btns">
-                <button class="cancel-btn" onclick="closeAdminModal()">取消</button>
-                <button class="confirm-btn" onclick="verifyAdminLogin()">验证</button>
+            <input type="password" id="adminPasswordInput" placeholder="请输入密码" onkeydown="if(event.key === 'Enter') verifyAdminLogin()">
+            <div class="modal-actions">
+                <button class="btn-light" onclick="closeAdminModal()">取消</button>
+                <button class="btn-dark" onclick="verifyAdminLogin()">验证</button>
             </div>
         </div>
     </div>
 
     <div class="modal-overlay" id="editModal">
-        <div class="modal-content">
+        <div class="modal-box">
             <h3>修改留言</h3>
-            <select id="editTypeSelect" onchange="handleEditTypeChange()">
-                <option value="content">修改文字内容</option>
-                <option value="image">修改/移除图片</option>
-                <option value="time">修改发布时间</option>
-                <option value="letter">修改头像字母/数字</option>
-                <option value="color">修改头像背景色</option>
+            <select id="editTypeSelect" onchange="handleEditTypeChange()" class="minimal-select">
+                <option value="content">修改内容</option>
+                <option value="time">修改时间</option>
+                <option value="letter">修改头像字母</option>
+                <option value="color">修改头像颜色</option>
             </select>
             
-            <!-- 修改内容的富文本 -->
             <div id="editContentContainer">
-                <div id="editContentInput" class="edit-rich-textarea" contenteditable="true" placeholder="输入新内容"></div>
+                <div id="editContentInput" class="rich-textarea" contenteditable="true" placeholder="输入新内容" style="background:var(--input-bg); padding:15px; border-radius:12px; margin-bottom:10px;"></div>
                 <div style="text-align: left; margin-bottom: 20px;">
-                    <!-- 🌟 添加修改器专属的表情按钮 -->
-                    <button class="tool-btn" id="editEmojiBtn" onclick="toggleEditEmojiPicker(event)" title="表情包" style="width: 32px; height: 32px; background-image: url('assets/emoji/Sparkles.png'); background-size: 18px 18px; background-position: center; background-repeat: no-repeat;"></button>
+                    <button class="icon-btn" id="editEmojiBtn" onclick="toggleEditEmojiPicker(event)">
+                        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><circle cx="12" cy="12" r="10"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg>
+                    </button>
                 </div>
-                <!-- 🌟 修改器专属的表情面板 -->
-                <div class="edit-emoji-picker" id="editEmojiPicker"></div>
-            </div>
-
-            <div id="editImageContainer" style="display:none; text-align:center; margin-bottom:20px;">
-                <img id="editImagePreview" src="" style="max-width:100%; max-height:150px; border-radius:12px; display:none; margin-bottom:12px; object-fit:contain;">
-                <p id="noImageText" style="color:#999; font-size:0.9em; display:none;">当前没有图片</p>
-                <input type="file" id="editImageFileInput" accept="image/*" style="display:none;">
-                <button class="cancel-btn" onclick="document.getElementById('editImageFileInput').click()" style="margin-bottom:10px; padding: 12px; font-size:0.9em; background-color: #f5f5f5; color: #111; width:100%; border-radius:12px;">上传新图片</button>
-                <button class="cancel-btn" onclick="removeEditImage()" style="margin-bottom:10px; padding: 12px; font-size:0.9em; background-color: #ffebee; color: #d32f2f; display:none; width:100%; border-radius:12px;" id="removeImageBtn">移除当前图片</button>
+                <div class="emoji-picker" id="editEmojiPicker" style="bottom: -250px; left: 0;"></div>
             </div>
             
-            <input type="datetime-local" id="editTimeInput" style="display:none;">
-            <input type="text" id="editLetterInput" style="display:none;" maxlength="2" placeholder="1-2个字符">
-            <input type="text" id="editColorInput" style="display:none;" placeholder="例如 #ff0000 或 red">
+            <input type="datetime-local" id="editTimeInput" style="display:none;" class="minimal-input">
+            <input type="text" id="editLetterInput" style="display:none;" maxlength="2" placeholder="1-2个字符" class="minimal-input">
+            <input type="text" id="editColorInput" style="display:none;" placeholder="例如 #ff0000 或 red" class="minimal-input">
             
-            <div class="modal-btns">
-                <button class="cancel-btn" onclick="closeEditModal()">取消</button>
-                <button class="confirm-btn" onclick="saveEdit()">保存</button>
+            <div class="modal-actions">
+                <button class="btn-light" onclick="closeEditModal()">取消</button>
+                <button class="btn-dark" onclick="saveEdit()">保存</button>
             </div>
         </div>
     </div>
 
+    <div class="terminal-drawer" id="terminalDrawer">
+        <div class="terminal-header">
+            <span>411 Terminal v1.0</span>
+            <span style="cursor:pointer;" onclick="toggleTerminal()">✖</span>
+        </div>
+        <div class="terminal-body" id="terminalOutput">
+            <div>Welcome to 411 Terminal.</div>
+            <div>输入 <span style="color:#00ff00;">help</span> 查看可用指令</div>
+        </div>
+        <div class="terminal-input-wrapper">
+            <span>root@411:~$</span>
+            <input type="text" id="terminalInput" autocomplete="off" onkeydown="handleTerminalCommand(event)">
+        </div>
+    </div>
+
+    <div class="game-container" id="gameContainer">
+        <div class="game-header">
+            <span id="gameTitle">合成 2048</span>
+            <span style="cursor:pointer; color:#d32f2f;" onclick="closeGame()">✖ 关闭</span>
+        </div>
+        <div class="game-body" id="gameBody"></div>
+    </div>
+
     <script src="supabase.js"></script>
-    <script>
-        const SUPABASE_URL = 'https://hihtkjadjgtljjmdkouw.supabase.co';
-        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhpaHRramFkamd0bGpqbWRrb3V3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ2OTAxOTAsImV4cCI6MjExMDI2NjE5MH0.WqBgiY2aDQqmKEknRaKSsPFu0kk27-KmmEBkX_91Ec0';
-        const ADMIN_PASSWORD = '2013723Qaz';
-        
-        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-        let deviceId = localStorage.getItem('dorm_device_id');
-        if (!deviceId) {
-            deviceId = crypto.randomUUID ? crypto.randomUUID() : Date.now().toString();
-            localStorage.setItem('dorm_device_id', deviceId);
-        }
-
-        let likedMessages = JSON.parse(localStorage.getItem('dorm_liked_messages')) || [];
-        let isAdminMode = false;
-        let allMessagesCache = []; 
-        let editingMsgId = null; 
-
-        const messageList = document.getElementById('messageList');
-        const messageInput = document.getElementById('messageInput');
-        const imageInput = document.getElementById('imageInput');
-        const submitBtn = document.getElementById('submitBtn');
-        const statusSpan = document.getElementById('status');
-        const replyHint = document.getElementById('replyHint');
-        const replyText = document.getElementById('replyText');
-        const loadMoreBtn = document.getElementById('loadMoreBtn');
-        const adminModal = document.getElementById('adminModal');
-        const adminPasswordInput = document.getElementById('adminPasswordInput');
-        const adminModeBtn = document.getElementById('adminModeBtn');
-        const emojiPicker = document.getElementById('emojiPicker');
-        const editModal = document.getElementById('editModal');
-        
-        // 修改弹窗的专属元素
-        const editEmojiPicker = document.getElementById('editEmojiPicker');
-        const editContentInput = document.getElementById('editContentInput');
-        const editContentContainer = document.getElementById('editContentContainer');
-
-        let currentReplyId = null;
-        let currentLimit = 5; 
-
-        // 97 张表情包文件名（这里为了代码简洁折叠部分，你直接沿用现在的完整列表即可）
-        const emojiList = [
-            "Alien.png", "Angry face with horns.gif", "Angry face.png", "Anxious face with sweat.png", "Beaming face with smiling eyes.png", 
-            "Clown face.png", "Cold face.png", "Disappointed face.png", "Dotted line face.png", "Drooling face.png", 
-            "Exploding head.png", "Expressionless face.png", "Face blowing a kiss.png", "Face exhaling.png", "Face holding back tears.png", 
-            "Face in clouds.png", "Face savoring food.png", "Face screaming in fear.png", "Face vomiting.png", "Face with crossed-out eyes.png", 
-            "Face with hand over mouth.png", "Face with head-bandage.png", "Face with medical mask.png", "Face with monocle.png", 
-            "Face with open eyes and hand over mouth.png", "Face with open mouth.png", "Face with peeking eye.png", "Face with raised eyebrow.png", 
-            "Face with rolling eyes.png", "Face with spiral eyes.png", "Face with symbols on mouth.png", "Face with tears of joy.png", 
-            "Face with thermometer.png", "Face with tongue.png", "Face without mouth.png", "Fearful face.png", "Ghost.png", "Goblin.png", 
-            "Grimacing face.png", "Grinning face with big eyes.png", "Grinning face with smiling eyes.png", "Grinning face with sweat.png", 
-            "Grinning face.png", "Grinning squinting face.png", "Head shaking horizontally.png", "Head shaking vertically.png", "Hot face.png", 
-            "Kissing face with closed eyes.png", "Kissing face with smiling eyes.png", "Kissing face.png", "Loudly crying face.png", 
-            "Lying face.png", "Melting face.png", "Money-mouth face.png", "Nauseated face.png", "Nerd face.png", "Neutral face.png", 
-            "Partying face.png", "Pensive face.png", "Pile of poo.png", "Pleading face.png", "Pouting face.png", "Relieved face.png", 
-            "Robot.png", "Rolling on the floor laughing.png", "Sad but relieved face.png", "Saluting face.png", "Shaking face.png", 
-            "Shushing face.png", "Skull and crossbones.png", "Skull.png", "Sleeping face.png", "Sleepy face.png", "Slightly smiling face.png", 
-            "Smiling face with halo.png", "Smiling face with heart-eyes.png", "Smiling face with hearts.png", "Smiling face with horns.gif", 
-            "Smiling face with open hands.png", "Smiling face with smiling eyes.png", "Smiling face with sunglasses.png", "Smiling face with tear.png", 
-            "Smiling face.png", "Smirking face.png", "Sneezing face.png", "Squinting face with tongue.png", "Star-struck.png", 
-            "Thinking face.png", "Tired face.png", "Unamused face.png", "Upside-down face.png", "Waving hand.gif", 
-            "Winking face with tongue.png", "Winking face.png", "Woozy face.png", "Zany face.png", "Zipper-mouth face.png"
-        ];
-
-        // 初始化两个表情面板
-        function initEmojiPicker(pickerElement, targetInput) {
-            emojiList.forEach(imgName => {
-                const img = document.createElement('img');
-                img.src = `assets/emoji/${encodeURIComponent(imgName)}`;
-                img.loading = "lazy";
-                img.title = imgName.replace(/\.[^/.]+$/, "");
-                img.onclick = (e) => {
-                    e.stopPropagation();
-                    insertCustomEmoji(targetInput, imgName);
-                    pickerElement.style.display = 'none'; // 点击后自动关闭
-                };
-                pickerElement.appendChild(img);
-            });
-        }
-
-        initEmojiPicker(emojiPicker, messageInput);
-        initEmojiPicker(editEmojiPicker, editContentInput);
-
-        function insertCustomEmoji(targetInput, imgName) {
-            targetInput.focus();
-            const sel = window.getSelection();
-            if (sel.getRangeAt && sel.rangeCount) {
-                const range = sel.getRangeAt(0);
-                // 如果选中的不在目标输入框里，直接追加到末尾
-                if (!targetInput.contains(range.commonAncestorContainer)) {
-                    targetInput.innerHTML += `<img src="assets/emoji/${encodeURIComponent(imgName)}" class="inline-emoji" data-name="${imgName}">`;
-                    return;
-                }
-                range.deleteContents();
-                
-                const img = document.createElement('img');
-                img.src = `assets/emoji/${encodeURIComponent(imgName)}`;
-                img.className = 'inline-emoji';
-                img.dataset.name = imgName;
-                
-                const textNode = document.createTextNode('\u200B');
-                
-                range.insertNode(img);
-                range.insertNode(textNode);
-                
-                range.setStartAfter(textNode);
-                range.collapse(true);
-                sel.removeAllRanges();
-                sel.addRange(range);
-            } else {
-                targetInput.innerHTML += `<img src="assets/emoji/${encodeURIComponent(imgName)}" class="inline-emoji" data-name="${imgName}">`;
-            }
-        }
-
-        function getEditorContent(element) {
-            if (!element) element = messageInput;
-            let text = '';
-            function traverse(node) {
-                if (node.nodeType === 3) {
-                    text += node.nodeValue;
-                } else if (node.nodeName === 'IMG') {
-                    text += `[e:${node.dataset.name || node.getAttribute('data-name')}]`;
-                } else if (node.nodeName === 'BR') {
-                    text += '\n';
-                } else if (node.nodeType === 1) {
-                    const isBlock = window.getComputedStyle(node).display === 'block';
-                    if (isBlock && text.length > 0 && !text.endsWith('\n')) text += '\n';
-                    for (let child of node.childNodes) traverse(child);
-                    if (isBlock && !text.endsWith('\n')) text += '\n';
-                }
-            }
-            for (let child of element.childNodes) traverse(child);
-            return text.replace(/\u200B/g, '').trim();
-        }
-
-        function parseEmojis(text) {
-            return text.replace(/\[e:(.*?)\]/g, (match, imgName) => {
-                if (emojiList.includes(imgName)) {
-                    return `<img src="assets/emoji/${encodeURIComponent(imgName)}" class="inline-emoji" alt="${imgName}">`;
-                }
-                return match;
-            });
-        }
-
-        // 阻止粘贴富文本
-        messageInput.addEventListener('paste', function(e) {
-            e.preventDefault();
-            const text = (e.originalEvent || e).clipboardData.getData('text/plain');
-            document.execCommand('insertText', false, text);
-        });
-
-        // 时间美化，加入具体时分
-        function formatRelativeTime(dateString) {
-            const date = new Date(dateString);
-            const diffMs = new Date() - date;
-            const diffSec = Math.floor(diffMs / 1000);
-            const diffMin = Math.floor(diffSec / 60);
-            const diffHour = Math.floor(diffMin / 60);
-            const diffDay = Math.floor(diffHour / 24);
-            
-            const h = date.getHours().toString().padStart(2, '0');
-            const m = date.getMinutes().toString().padStart(2, '0');
-            const timeSuffix = ` (${h}:${m})`;
-
-            if (diffSec < 60) return '刚刚' + timeSuffix;
-            if (diffMin < 60) return `${diffMin}分钟前` + timeSuffix;
-            if (diffHour < 24) return `${diffHour}小时前` + timeSuffix;
-            if (diffDay < 30) return `${diffDay}天前` + timeSuffix;
-            return date.toLocaleDateString('zh-CN') + timeSuffix;
-        }
-
-        // 🌟 新增：定时器，每分钟刷新一次页面上的时间显示
-        setInterval(() => {
-            document.querySelectorAll('.message-time').forEach(el => {
-                const originalTime = el.getAttribute('data-time');
-                if (originalTime) {
-                    el.textContent = formatRelativeTime(originalTime);
-                }
-            });
-        }, 60000); // 60000 毫秒 = 1 分钟
-
-        // 全局点击关闭所有表情面板
-        document.addEventListener('click', function(e) {
-            if (emojiPicker.style.display === 'grid') emojiPicker.style.display = 'none';
-            if (editEmojiPicker.style.display === 'grid') editEmojiPicker.style.display = 'none';
-        });
-        emojiPicker.addEventListener('click', e => e.stopPropagation());
-        editEmojiPicker.addEventListener('click', e => e.stopPropagation());
-
-        function toggleEmojiPicker(event) {
-            if (event) event.stopPropagation(); 
-            editEmojiPicker.style.display = 'none'; // 关掉另一个
-            emojiPicker.style.display = emojiPicker.style.display === 'grid' ? 'none' : 'grid';
-        }
-
-        function toggleEditEmojiPicker(event) {
-            if (event) event.stopPropagation(); 
-            emojiPicker.style.display = 'none'; 
-            editEmojiPicker.style.display = editEmojiPicker.style.display === 'grid' ? 'none' : 'grid';
-        }
-
-        function generateAvatar(uid, customLetter, customColor) {
-            if (!uid) uid = "anonymous";
-            const colors = ['#ef5350', '#ab47bc', '#5c6bc0', '#29b6f6', '#26a69a', '#9ccc65', '#ffa726', '#8d6e63'];
-            let hash = 0;
-            for (let i = 0; i < uid.length; i++) hash = uid.charCodeAt(i) + ((hash << 5) - hash);
-            const bgColor = customColor || colors[Math.abs(hash) % colors.length];
-            
-            let letter = customLetter;
-            if (!letter) {
-                const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-                letter = chars[Math.abs(hash) % chars.length]; 
-            }
-
-            return `<div class="avatar" style="background-color: ${bgColor};">${letter}</div>`;
-        }
-
-        function createMessageHTML(msg, isReply = false) {
-            const isOwner = msg.device_id === deviceId;
-            const timeStr = formatRelativeTime(msg.created_at);
-            
-            let safeContent = linkify(msg.content);
-            safeContent = parseEmojis(safeContent);
-            
-            const avatarHtml = generateAvatar(msg.device_id, msg.avatar_letter, msg.avatar_color);
-            
-            const isLiked = likedMessages.includes(msg.id);
-            const likeBtnText = isLiked ? '👍 已赞' : `👍 ${msg.likes || 0}`;
-            const likeBtnStyle = isLiked ? 'color: #ff9800; background: #fff8e1;' : '';
-
-            const mainMsgId = isReply ? msg.parent_id : msg.id;
-            const safeContentAttr = escapeHTML(msg.content).replace(/\n/g, ' ').replace(/"/g, '&quot;');
-
-            let actionHtml = '';
-
-            if (isAdminMode) {
-                actionHtml = `
-                    <button class="admin-btn" onclick="deleteMessageAdmin(${msg.id})">删除</button>
-                    <button class="admin-btn" onclick="openEditModal(${msg.id})">修改</button>
-                `;
-            } else {
-                actionHtml = `
-                    <button class="like-btn" style="${likeBtnStyle}" onclick="toggleLike(${msg.id})">${likeBtnText}</button>
-                    <button onclick="prepareReply(${mainMsgId}, '${escapeHTML(msg.author)}')">回复</button>
-                    <button onclick="copyMessage(this)" data-content="${safeContentAttr}">复制</button>
-                `;
-                
-                if (isOwner) {
-                    actionHtml += `<button class="delete-btn" onclick="deleteMessageUser(${msg.id})">删除</button>`;
-                }
-            }
-
-            let imageHtml = '';
-            if (msg.image_url) {
-                imageHtml = `<div><img src="${msg.image_url}" class="message-img" onclick="showPreview('${msg.image_url}')" /></div>`;
-            }
-
-            return `
-                ${avatarHtml}
-                <div class="message-body">
-                    <div class="message-info">
-                        <div class="author-wrap">
-                            <span class="message-author">${escapeHTML(msg.author)}</span>
-                            <!-- 🌟 存储原始时间 data-time -->
-                            <span class="message-time" data-time="${msg.created_at}">${timeStr}</span>
-                        </div>
-                        <div class="action-btns">${actionHtml}</div>
-                    </div>
-                    <div class="message-content">${safeContent}</div>
-                    ${imageHtml}
-                </div>
-            `;
-        }
-
-        function renderSkeleton() {
-            let skeletonHtml = '';
-            for(let i = 0; i < 3; i++) {
-                skeletonHtml += `
-                    <div class="skeleton-item">
-                        <div class="skeleton-avatar"></div>
-                        <div class="skeleton-body">
-                            <div class="skeleton-text short"></div>
-                            <div class="skeleton-text" style="width: 80%;"></div>
-                            <div class="skeleton-text" style="width: 60%;"></div>
-                        </div>
-                    </div>
-                `;
-            }
-            messageList.innerHTML = skeletonHtml;
-        }
-
-        function escapeHTML(str) {
-            if (!str) return '';
-            return str.replace(/[&<>"']/g, function(match) {
-                const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
-                return map[match];
-            });
-        }
-
-        function linkify(text) {
-            let escapedText = escapeHTML(text);
-            const urlPattern = /(https?:\/\/[^\s]+)/g;
-            return escapedText.replace(urlPattern, function(url) {
-                return `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`;
-            });
-        }
-
-        async function loadMessages(isLoadMore = false) {
-            if (!isLoadMore) {
-                renderSkeleton();
-                currentLimit = 5;
-            } else {
-                loadMoreBtn.textContent = '加载中...';
-                loadMoreBtn.disabled = true;
-            }
-
-            try {
-                const { data: mainMessages, error } = await supabaseClient
-                    .from('messages').select('*').is('parent_id', null)
-                    .order('created_at', { ascending: false }).range(0, currentLimit - 1);
-
-                if (error) throw error;
-
-                if (mainMessages.length < currentLimit) loadMoreBtn.style.display = 'none';
-                else loadMoreBtn.style.display = 'block';
-
-                if (mainMessages.length === 0 && !isLoadMore) {
-                    messageList.innerHTML = '<p style="text-align:center; color:#999; padding: 40px 0;">这里静悄悄的，快来发布第一条留言吧！</p>';
-                    allMessagesCache = [];
-                    return;
-                }
-
-                let replies = [];
-                if (mainMessages.length > 0) {
-                    const msgIds = mainMessages.map(m => m.id);
-                    const { data: replyData, error: replyError } = await supabaseClient
-                        .from('messages').select('*').in('parent_id', msgIds).order('created_at', { ascending: true });
-                    if (replyError) throw replyError;
-                    replies = replyData;
-                }
-
-                allMessagesCache = [...mainMessages, ...replies];
-
-                messageList.innerHTML = ''; 
-                
-                mainMessages.forEach((msg, index) => {
-                    const item = document.createElement('div');
-                    item.className = 'message-item';
-                    item.style.animationDelay = `${index * 0.05}s`; 
-                    item.innerHTML = createMessageHTML(msg, false);
-                    
-                    const childReplies = replies.filter(r => r.parent_id === msg.id);
-                    
-                    if (childReplies.length > 0) {
-                        let repliesHtml = `<div class="replies-container">`;
-                        childReplies.forEach(reply => {
-                            repliesHtml += `<div class="reply-item">${createMessageHTML(reply, true)}</div>`;
-                        });
-                        repliesHtml += `</div>`;
-                        
-                        const bodyContainer = item.querySelector('.message-body');
-                        bodyContainer.insertAdjacentHTML('beforeend', repliesHtml);
-                    }
-
-                    messageList.appendChild(item);
-                });
-
-            } catch (error) {
-                console.error('加载失败:', error);
-                messageList.innerHTML = '<p style="text-align:center; color:#d32f2f; padding: 40px 0;">加载失败，请检查网络或刷新重试。</p>';
-            } finally {
-                loadMoreBtn.textContent = '加载更多留言';
-                loadMoreBtn.disabled = false;
-            }
-        }
-
-        function toggleAdminMode() {
-            if (isAdminMode) {
-                isAdminMode = false;
-                adminModeBtn.textContent = '管理员权限';
-                adminModeBtn.style.color = '#888';
-                adminModeBtn.style.borderColor = '#e0e0e0';
-                adminModeBtn.style.backgroundColor = 'transparent';
-                loadMessages(true);
-            } else {
-                adminPasswordInput.value = '';
-                adminModal.classList.add('show');
-                adminPasswordInput.focus();
-            }
-        }
-
-        function verifyAdminLogin() {
-            if (adminPasswordInput.value === ADMIN_PASSWORD) {
-                isAdminMode = true;
-                adminModeBtn.textContent = '返回普通模式';
-                adminModeBtn.style.color = '#fff';
-                adminModeBtn.style.borderColor = '#111';
-                adminModeBtn.style.backgroundColor = '#111';
-                closeAdminModal();
-                loadMessages(true);
-            } else {
-                alert('密码错误！');
-                adminPasswordInput.value = '';
-                adminPasswordInput.focus();
-            }
-        }
-
-        function closeAdminModal() { 
-            adminModal.classList.remove('show'); 
-        }
-
-        function openEditModal(msgId) {
-            const msg = allMessagesCache.find(m => m.id === msgId);
-            if (!msg) return;
-
-            editingMsgId = msgId;
-            document.getElementById('editTypeSelect').value = 'content';
-            
-            let htmlContent = linkify(msg.content);
-            htmlContent = parseEmojis(htmlContent);
-            htmlContent = htmlContent.replace(/\n/g, '<br>'); 
-            editContentInput.innerHTML = htmlContent;
-            
-            const date = new Date(msg.created_at);
-            const isoStr = date.toISOString().slice(0, 16);
-            document.getElementById('editTimeInput').value = isoStr;
-            
-            document.getElementById('editLetterInput').value = msg.avatar_letter || '';
-            document.getElementById('editColorInput').value = msg.avatar_color || '';
-
-            const imgPreview = document.getElementById('editImagePreview');
-            const noImageText = document.getElementById('noImageText');
-            const removeBtn = document.getElementById('removeImageBtn');
-            document.getElementById('editImageFileInput').value = '';
-            
-            if (msg.image_url) {
-                imgPreview.src = msg.image_url;
-                imgPreview.style.display = 'inline-block';
-                noImageText.style.display = 'none';
-                removeBtn.style.display = 'inline-block';
-                imgPreview.dataset.removed = "false";
-            } else {
-                imgPreview.src = '';
-                imgPreview.style.display = 'none';
-                noImageText.style.display = 'block';
-                removeBtn.style.display = 'none';
-                imgPreview.dataset.removed = "false";
-            }
-
-            handleEditTypeChange();
-            editModal.classList.add('show');
-        }
-
-        function closeEditModal() {
-            editModal.classList.remove('show');
-            editEmojiPicker.style.display = 'none';
-            editingMsgId = null;
-        }
-
-        function handleEditTypeChange() {
-            const type = document.getElementById('editTypeSelect').value;
-            
-            editContentContainer.style.display = 'none';
-            document.getElementById('editImageContainer').style.display = 'none';
-            document.getElementById('editTimeInput').style.display = 'none';
-            document.getElementById('editLetterInput').style.display = 'none';
-            document.getElementById('editColorInput').style.display = 'none';
-
-            if (type === 'content') editContentContainer.style.display = 'block';
-            if (type === 'image') document.getElementById('editImageContainer').style.display = 'block';
-            if (type === 'time') document.getElementById('editTimeInput').style.display = 'block';
-            if (type === 'letter') document.getElementById('editLetterInput').style.display = 'block';
-            if (type === 'color') document.getElementById('editColorInput').style.display = 'block';
-        }
-
-        function removeEditImage() {
-            document.getElementById('editImageFileInput').value = ''; 
-            document.getElementById('editImagePreview').src = '';
-            document.getElementById('editImagePreview').style.display = 'none';
-            document.getElementById('noImageText').style.display = 'block';
-            document.getElementById('removeImageBtn').style.display = 'none';
-            document.getElementById('editImagePreview').dataset.removed = "true";
-        }
-
-        async function saveEdit() {
-            if (!editingMsgId) return;
-            
-            const type = document.getElementById('editTypeSelect').value;
-            let updateData = {};
-
-            if (type === 'content') {
-                const val = getEditorContent(editContentInput);
-                if (!val) return alert("内容不能为空");
-                updateData = { content: val };
-            } else if (type === 'time') {
-                const val = document.getElementById('editTimeInput').value;
-                if (!val) return alert("时间不能为空");
-                updateData = { created_at: new Date(val).toISOString() };
-            } else if (type === 'letter') {
-                const val = document.getElementById('editLetterInput').value.trim();
-                if (!val) return alert("字母不能为空");
-                updateData = { avatar_letter: val };
-            } else if (type === 'color') {
-                const val = document.getElementById('editColorInput').value.trim();
-                if (!val) return alert("颜色不能为空");
-                updateData = { avatar_color: val };
-            } else if (type === 'image') {
-                const fileInput = document.getElementById('editImageFileInput');
-                const file = fileInput.files[0];
-                const isRemoved = document.getElementById('editImagePreview').dataset.removed === "true";
-
-                if (file) {
-                    if (file.size > 2 * 1024 * 1024) return alert('图片不能超过 2MB 哦！');
-                    submitBtn.disabled = true; 
-                    try {
-                        const filePath = `${Date.now()}-${file.name}`;
-                        const { error: uploadError } = await supabaseClient.storage.from('message-images').upload(filePath, file);
-                        if (uploadError) throw uploadError;
-                        const { data: urlData } = supabaseClient.storage.from('message-images').getPublicUrl(filePath);
-                        updateData = { image_url: urlData.publicUrl };
-                    } catch (err) {
-                        submitBtn.disabled = false;
-                        return alert('图片上传失败：' + err.message);
-                    }
-                } else if (isRemoved) {
-                    updateData = { image_url: null };
-                } else {
-                    return closeEditModal(); 
-                }
-            }
-
-            try {
-                const { error } = await supabaseClient.from('messages').update(updateData).eq('id', editingMsgId);
-                if (error) throw error;
-                closeEditModal();
-                loadMessages(true);
-            } catch (error) { 
-                alert('修改失败：' + error.message); 
-            } finally {
-                submitBtn.disabled = false;
-            }
-        }
-
-        async function deleteMessageUser(msgId) {
-            if (!confirm('确定要删除这条留言吗？')) return;
-            try {
-                const { error, count } = await supabaseClient.from('messages')
-                    .delete({ count: 'exact' })
-                    .eq('id', msgId)
-                    .eq('device_id', deviceId);
-                
-                if (error) throw error;
-                if (count === 0) alert('删除失败：您不是发布者或留言已不存在。');
-                else loadMessages(true);
-            } catch (error) { alert('删除失败：' + error.message); }
-        }
-
-        async function deleteMessageAdmin(msgId) {
-            if (!confirm('管理员确认要删除这条留言吗？')) return;
-            try {
-                const { error } = await supabaseClient.from('messages').delete().eq('id', msgId);
-                if (error) throw error;
-                loadMessages(true);
-            } catch (error) { alert('删除失败：' + error.message); }
-        }
-
-        function loadMore() { currentLimit += 5; loadMessages(true); }
-        function prepareReply(mainId, authorName) { 
-            currentReplyId = mainId; 
-            replyText.textContent = `正在回复 @${authorName}：`; 
-            replyHint.style.display = 'flex'; 
-            messageInput.focus(); 
-        }
-        function cancelReply() { 
-            currentReplyId = null; 
-            replyHint.style.display = 'none'; 
-        }
-
-        async function postMessage() {
-            const content = getEditorContent(messageInput);
-            const file = imageInput.files[0];
-            if (content === '' && !file) { alert('写点什么或选一张图片再发表吧！'); return; }
-
-            submitBtn.disabled = true;
-            submitBtn.textContent = '发表中...';
-            statusSpan.textContent = '';
-
-            let imageUrl = null;
-            try {
-                if (file) {
-                    if (file.size > 2 * 1024 * 1024) { alert('图片不能超过 2MB 哦！'); throw new Error('过大'); }
-                    const filePath = `${Date.now()}-${file.name}`;
-                    const { error: uploadError } = await supabaseClient.storage.from('message-images').upload(filePath, file);
-                    if (uploadError) throw uploadError;
-                    const { data: urlData } = supabaseClient.storage.from('message-images').getPublicUrl(filePath);
-                    imageUrl = urlData.publicUrl;
-                }
-
-                const insertData = { content: content || '（图片）', author: '匿名用户', device_id: deviceId, image_url: imageUrl };
-                if (currentReplyId) insertData.parent_id = currentReplyId;
-
-                const { error } = await supabaseClient.from('messages').insert([insertData]);
-                if (error) throw error;
-
-                messageInput.innerHTML = ''; 
-                imageInput.value = '';
-                statusSpan.textContent = '发表成功！';
-                statusSpan.style.color = '#2e7d32';
-                cancelReply(); 
-                await loadMessages(false);
-            } catch (error) {
-                console.error('发表失败:', error);
-                statusSpan.textContent = '发表失败，请重试。';
-                statusSpan.style.color = '#d32f2f';
-            } finally {
-                submitBtn.disabled = false;
-                submitBtn.textContent = '发 表';
-            }
-        }
-
-        async function toggleLike(msgId) {
-            const isLiked = likedMessages.includes(msgId);
-            try {
-                if (isLiked) {
-                    await supabaseClient.rpc('decrement_likes', { msg_id: msgId });
-                    likedMessages = likedMessages.filter(id => id !== msgId);
-                } else {
-                    await supabaseClient.rpc('increment_likes', { msg_id: msgId });
-                    likedMessages.push(msgId);
-                }
-                localStorage.setItem('dorm_liked_messages', JSON.stringify(likedMessages));
-                await loadMessages(true); 
-            } catch (error) { console.error('点赞操作失败:', error); }
-        }
-
-        async function copyMessage(btnElement) {
-            const text = btnElement.getAttribute('data-content');
-            try {
-                await navigator.clipboard.writeText(text);
-                alert('留言已复制到剪贴板！');
-            } catch (err) { alert('复制失败，请手动选中复制。'); }
-        }
-
-        function showPreview(url) { document.getElementById('previewImg').src = url; document.getElementById('imagePreview').style.display = 'flex'; }
-
-        window.onload = () => loadMessages(false);
-    </script>
+    <script src="assets/js/theme.js"></script>
+    <script src="assets/js/board.js" defer></script>
 </body>
 </html>
