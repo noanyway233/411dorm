@@ -5,324 +5,52 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>411寝室主页</title>
     <link rel="icon" href="icon.ico" type="image/x-icon">
-    
-    <style>
-        html { scroll-behavior: smooth; }
-        body {
-            background-image: url('assets/background.png'); 
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Microsoft YaHei", sans-serif;
-            color: #333333;
-            margin: 0;
-            padding: 0;
-            -webkit-font-smoothing: antialiased;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-
-        /* 顶部悬浮导航栏 */
-        .top-navbar {
-            position: fixed;
-            top: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(255, 255, 255, 0.7);
-            backdrop-filter: blur(15px);
-            -webkit-backdrop-filter: blur(15px);
-            padding: 10px 30px;
-            border-radius: 50px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
-            display: flex;
-            gap: 20px;
-            z-index: 1000;
-            border: 1px solid rgba(255,255,255,0.5);
-        }
-
-        .top-navbar a {
-            text-decoration: none;
-            color: #666;
-            font-weight: 500;
-            font-size: 1.05em;
-            padding: 8px 16px;
-            border-radius: 30px;
-            transition: all 0.3s ease;
-        }
-
-        .top-navbar a:hover { color: #111; background: rgba(0,0,0,0.05); }
-        .top-navbar a.active { color: #fff; background: #333; font-weight: bold; }
-
-        /* 首屏 Hero 区域 */
-        .hero-section {
-            min-height: 60vh;
-            width: 100%;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-            padding: 0 20px;
-            box-sizing: border-box;
-            margin-top: 80px;
-        }
-
-        .hero-section h1 {
-            font-size: 4.5em;
-            color: #111;
-            margin: 0 0 15px 0;
-            font-weight: 700;
-            letter-spacing: -2px;
-            text-shadow: 0 5px 20px rgba(255,255,255,0.8);
-            animation: fadeInDown 1s ease;
-        }
-
-        .hero-section h1 a { text-decoration: none; color: inherit; transition: color 0.3s; }
-        .hero-section h1 a:hover { color: #555; }
-
-        .hero-section .date {
-            color: #666;
-            font-size: 1.1em;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-            font-weight: 500;
-            animation: fadeInUp 1s ease 0.2s both;
-        }
-
-        /* 内容卡片区域 */
-        .content-wrapper {
-            width: 100%;
-            max-width: 900px;
-            padding: 0 20px;
-            box-sizing: border-box;
-            margin-bottom: 80px;
-        }
-
-        .card {
-            background: rgba(255, 255, 255, 0.85);
-            backdrop-filter: blur(15px);
-            -webkit-backdrop-filter: blur(15px);
-            padding: 50px;
-            border-radius: 24px;
-            box-shadow: 0 15px 40px rgba(0,0,0,0.06);
-            margin-bottom: 40px;
-            border: 1px solid rgba(255,255,255,0.6);
-        }
-
-        .section-title {
-            font-size: 2em;
-            font-weight: 700;
-            margin-top: 0;
-            margin-bottom: 30px;
-            color: #111;
-            text-align: center;
-        }
-
-        .content-text p {
-            font-size: 1.15em;
-            line-height: 1.8;
-            margin-bottom: 20px;
-            color: #444;
-            text-align: justify;
-        }
-
-        /* 成员卡片网格 */
-        .leader-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-            gap: 20px;
-            margin-top: 20px;
-        }
-
-        .leader-card {
-            background: #fdfdfd;
-            border: 1px solid #f0f0f0;
-            padding: 25px 20px;
-            border-radius: 16px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            transition: transform 0.3s, box-shadow 0.3s;
-        }
-
-        .leader-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
-        }
-
-        .leader-avatar {
-            width: 60px;
-            height: 60px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 1.5em;
-            font-weight: bold;
-            margin-bottom: 15px;
-        }
-
-        /* 为不同卡片设置不同背景色 */
-        .leader-card:nth-child(2n) .leader-avatar { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
-        .leader-card:nth-child(3n) .leader-avatar { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
-        .leader-card:nth-child(4n) .leader-avatar { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
-        .leader-card:nth-child(5n) .leader-avatar { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
-
-        .leader-info h4 {
-            margin: 0 0 5px 0;
-            font-size: 1.2em;
-            color: #111;
-        }
-
-        .leader-info span {
-            font-size: 0.85em;
-            color: #888;
-            background: #eee;
-            padding: 2px 10px;
-            border-radius: 20px;
-        }
-
-        /* 页脚 */
-        .footer {
-            width: 100%;
-            text-align: center;
-            padding: 40px 20px;
-            background: rgba(255,255,255,0.4);
-            backdrop-filter: blur(10px);
-            color: #666;
-            font-size: 0.9em;
-        }
-
-        .footer-slogan {
-            font-size: 1.1em;
-            font-weight: 500;
-            margin-bottom: 10px;
-            color: #333;
-        }
-
-        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
-        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
-
-        @media (max-width: 768px) {
-            .top-navbar { width: 90%; padding: 10px; gap: 5px; justify-content: space-around; top: 10px; }
-            .top-navbar a { font-size: 0.85em; padding: 6px 8px; }
-            .hero-section h1 { font-size: 2.8em; }
-            .card { padding: 30px 20px; border-radius: 16px; }
-            .section-title { font-size: 1.6em; }
-            .leader-grid { grid-template-columns: 1fr; }
-        }
-    </style>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/index.css">
 </head>
 <body>
 
-    <!-- 顶部导航 -->
-    <div class="top-navbar">
+    <nav class="top-nav">
         <a href="index.html" class="active">主页</a>
         <a href="story.html">宿舍图片</a>
         <a href="board.html">写点什么吧</a>
-    </div>
+    </nav>
 
-    <!-- 首屏 -->
-    <div class="hero-section">
-        <h1>
-            <a href="https://www.ccw.site/detail/6af8655ae45b284a7a2a5c97?inviteCode=MWbwkgkrnuS5N0t3" title="概念版">411寝室主页</a>
-        </h1>
-        <div class="date">发表于 2026-11-14</div>
-    </div>
+    <main class="main-container">
+        <header class="hero">
+            <h1><a href="https://www.ccw.site/detail/6af8655ae45b284a7a2a5c97?inviteCode=MWbwkgkrnuS5N0t3" title="概念版">411寝室主页</a></h1>
+            <p>记录青春，见证成长</p>
+        </header>
 
-    <!-- 内容区 -->
-    <div class="content-wrapper">
-        
-        <!-- 简介卡片 -->
-        <div class="card">
+        <section class="section">
             <h2 class="section-title">简介</h2>
             <div class="content-text">
                 <p>411寝室坐落于绵阳市高新区火炬中学男生寝室，是学生温馨的“第二个家”。</p>
                 <p>寝室内十二人人一间，整洁明亮。空调、热水、储物柜一应俱全；室友互助，宿管贴心，作息规律。</p>
                 <p>在这里，孩子们学会独立整理内务，也收获熄灯前那段叽叽喳喳的友谊。三年同寝，是一起长大的缘分。</p>
             </div>
-        </div>
+        </section>
 
-        <!-- 这是怎么来的卡片 -->
-        <div class="card">
+        <section class="section">
             <h2 class="section-title">这是怎么来的</h2>
             <div class="content-text">
                 <p>这个网站是一位朋友让我做的，为了满足他的需求，一点一滴搭建出来的。</p>
                 <p>从最初简单的静态页面，到后来接入云端数据库实现留言板功能，每一次更新都承载着大家的心血。希望这里能成为411寝室的一个小基地，记录下我们在一起的点点滴滴。</p>
             </div>
-        </div>
+        </section>
 
-        <!-- 成员卡片 -->
-        <div class="card">
+        <section class="section">
             <h2 class="section-title">成员</h2>
-            <div class="leader-grid">
-                <!-- 室长 -->
-                <div class="leader-card">
-                    <div class="leader-avatar">彭</div>
-                    <div class="leader-info"><h4>彭皮晏</h4><span>室长</span></div>
-                </div>
-                <div class="leader-card">
-                    <div class="leader-avatar">青</div>
-                    <div class="leader-info"><h4>青蛙</h4><span>室长</span></div>
-                </div>
-                
-                <!-- 成员 -->
-                <div class="leader-card">
-                    <div class="leader-avatar">曾</div>
-                    <div class="leader-info"><h4>曾一般</h4><span>?!萧炎!?</span></div>
-                </div>
-                <div class="leader-card">
-                    <div class="leader-avatar">杨</div>
-                    <div class="leader-info"><h4>杨填文</h4><span>成员</span></div>
-                </div>
-                <div class="leader-card">
-                    <div class="leader-avatar">汪</div>
-                    <div class="leader-info"><h4>汪汪</h4><span>成员</span></div>
-                </div>
-                <div class="leader-card">
-                    <div class="leader-avatar">杨</div>
-                    <div class="leader-info"><h4>杨博俊</h4><span>成员</span></div>
-                </div>
+            <div class="member-grid" id="memberGrid"></div>
+        </section>
+    </main>
 
-                <!-- 🌟 新增成员 -->
-                <div class="leader-card">
-                    <div class="leader-avatar">嘉</div>
-                    <div class="leader-info"><h4>嘉铭罗</h4><span>成员</span></div>
-                </div>
-                <div class="leader-card">
-                    <div class="leader-avatar">胡</div>
-                    <div class="leader-info"><h4>胡</h4><span>成员</span></div>
-                </div>
-                <div class="leader-card">
-                    <div class="leader-avatar">吴</div>
-                    <div class="leader-info"><h4>吴亦凡</h4><span>成员</span></div>
-                </div>
-                <div class="leader-card">
-                    <div class="leader-avatar">郑</div>
-                    <div class="leader-info"><h4>郑一铭</h4><span>成员</span></div>
-                </div>
-                <div class="leader-card">
-                    <div class="leader-avatar">曾</div>
-                    <div class="leader-info"><h4>曾舜希</h4><span>成员</span></div>
-                </div>
-                <div class="leader-card">
-                    <div class="leader-avatar">谢</div>
-                    <div class="leader-info"><h4>谢敏(豪)</h4><span>成员</span></div>
-                </div>
-            </div>
-        </div>
+    <footer>
+        <p>"三年同寝，是一起长大的缘分。"</p>
+        <p>© 2026 411寝室 版权所有</p>
+    </footer>
 
-    </div>
-
-    <!-- 页脚 -->
-    <div class="footer">
-        <div class="footer-slogan">"三年同寝，是一起长大的缘分。"</div>
-        <div>© 2026 411寝室 版权所有</div>
-    </div>
-
+    <script src="assets/js/theme.js"></script>
+    <script src="assets/js/index.js"></script>
 </body>
 </html>
