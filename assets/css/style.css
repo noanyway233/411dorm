@@ -55,3 +55,75 @@ body {
 
 .top-nav a:hover { color: var(--text-main); }
 .top-nav a.active { background: var(--primary); color: var(--bg-color); }
+/* 强制导航文字不换行 */
+.top-nav {
+    display: flex;
+    flex-wrap: nowrap;
+}
+
+.top-nav a {
+    white-space: nowrap;
+}
+
+/* 手机端缩小内边距和字体 */
+@media (max-width: 768px) {
+    .top-nav { 
+        padding: 6px; 
+        gap: 4px;
+        width: 95%;
+        justify-content: space-around;
+    }
+    .top-nav a { 
+        font-size: 13px; 
+        padding: 8px 10px; 
+    }
+}
+/* 强制导航栏横向排列不换行 */
+.top-nav {
+    display: flex;
+    flex-wrap: nowrap; /* 禁止换行 */
+    max-width: 95%; /* 限制最大宽度不撑破屏幕 */
+    overflow-x: auto; /* 如果屏幕极窄，允许横向滑动 */
+    -webkit-overflow-scrolling: touch;
+}
+
+/* 隐藏横向滑动的滚动条 */
+.top-nav::-webkit-scrollbar {
+    display: none;
+}
+
+.top-nav a {
+    white-space: nowrap; /* 强制文字不换行 */
+    flex-shrink: 0; /* 防止被挤压 */
+}
+
+/* 手机端缩小字号和边距，让四个栏目刚好放下 */
+@media (max-width: 768px) {
+    .top-nav {
+        padding: 6px;
+        gap: 4px;
+    }
+    .top-nav a {
+        padding: 8px 12px;
+        font-size: 14px;
+    }
+}
+/* 修复手机端导航栏溢出截断 */
+@media (max-width: 768px) {
+    .top-nav {
+        width: calc(100% - 20px) !important; /* 强制留出左右各10px的边距 */
+        max-width: 100% !important;
+        display: flex;
+        justify-content: space-around !important; /* 均匀分布 */
+        padding: 6px 10px !important;
+        overflow-x: hidden !important; /* 禁止横向滑动，直接自适应 */
+        left: 50% !important;
+        transform: translateX(-50%) !important;
+    }
+    .top-nav a {
+        font-size: 13px !important; /* 缩小字体 */
+        padding: 8px 5px !important; /* 压缩左右内边距 */
+        margin: 0 !important;
+        white-space: nowrap !important;
+    }
+}
