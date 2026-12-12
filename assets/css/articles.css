@@ -1,0 +1,160 @@
+/* 视图切换控制 */
+.view { display: none; animation: fadeIn 0.3s ease; }
+.view.active { display: block; }
+
+/* 列表页顶部工具栏 */
+.toolbar-search {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 30px;
+}
+
+.search-box {
+    flex-grow: 1;
+    display: flex;
+    align-items: center;
+    background: var(--input-bg);
+    border-radius: var(--radius-md);
+    padding: 0 16px;
+    border: 1px solid var(--border-light);
+}
+.search-box svg { color: var(--text-muted); margin-right: 10px; }
+.search-box input {
+    width: 100%; border: none; background: transparent; padding: 14px 0;
+    outline: none; font-size: 15px; color: var(--text-main);
+}
+
+.sort-select {
+    background: var(--input-bg); border: 1px solid var(--border-light);
+    border-radius: var(--radius-md); padding: 0 16px; font-size: 15px;
+    color: var(--text-main); outline: none; cursor: pointer;
+}
+
+/* 文章卡片网格 */
+.article-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.article-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-md);
+    padding: 24px;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 150px;
+}
+.article-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    border-color: var(--text-muted);
+}
+
+.article-card h3 {
+    margin: 0 0 10px 0;
+    font-size: 20px;
+    color: var(--text-main);
+    line-height: 1.4;
+}
+.article-card .author {
+    font-size: 13px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.article-card .author::before {
+    content: ''; width: 8px; height: 8px; background: #4db6ac; border-radius: 50%;
+}
+
+/* 悬浮添加按钮 */
+.fab-btn {
+    position: fixed;
+    bottom: 40px;
+    right: 40px;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: var(--bg-color);
+    border: none;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+    transition: var(--transition);
+    z-index: 100;
+}
+.fab-btn:hover { transform: scale(1.1) rotate(90deg); }
+
+/* 详情页样式 */
+.back-btn {
+    background: none; border: none; color: var(--text-muted);
+    font-size: 15px; cursor: pointer; margin-bottom: 20px; padding: 0;
+}
+.back-btn:hover { color: var(--text-main); }
+
+.article-content-wrapper {
+    background: var(--card-bg);
+    padding: 40px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-light);
+}
+.article-detail-title { font-size: 32px; margin: 0 0 10px 0; color: var(--text-main); }
+.article-detail-meta { color: var(--text-muted); font-size: 14px; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid var(--border-light); }
+.article-detail-body { font-size: 16px; line-height: 1.8; color: var(--text-main); }
+.article-detail-body img { max-width: 100%; border-radius: 8px; }
+.article-detail-body blockquote {
+    margin: 20px 0; padding: 10px 20px; background: rgba(0,0,0,0.03);
+    border-left: 4px solid var(--text-muted); color: var(--text-muted); font-style: italic;
+}
+.article-detail-body table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+.article-detail-body th, .article-detail-body td { border: 1px solid var(--border-light); padding: 10px; }
+
+/* 创建页表单与编辑器 */
+.form-group { margin-bottom: 24px; }
+.form-group label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 15px; }
+.form-group input {
+    width: 100%; padding: 14px; background: var(--input-bg);
+    border: 1px solid var(--border-light); border-radius: var(--radius-md);
+    font-size: 15px; color: var(--text-main); outline: none;
+}
+.form-group input:focus { border-color: var(--text-muted); }
+
+.editor-toolbar {
+    display: flex; gap: 8px; background: var(--input-bg); padding: 10px;
+    border-radius: var(--radius-md) var(--radius-md) 0 0; border: 1px solid var(--border-light);
+    border-bottom: none; flex-wrap: wrap; position: relative;
+}
+.editor-toolbar button {
+    background: transparent; border: none; width: 32px; height: 32px;
+    border-radius: 4px; cursor: pointer; color: var(--text-main); font-size: 16px;
+    display: flex; justify-content: center; align-items: center;
+}
+.editor-toolbar button:hover { background: rgba(0,0,0,0.1); }
+.editor-toolbar input[type="color"] { width: 32px; height: 32px; border: none; cursor: pointer; border-radius: 4px; padding: 0; background: transparent; }
+
+.rich-editor {
+    width: 100%; min-height: 300px; padding: 20px; background: var(--card-bg);
+    border: 1px solid var(--border-light); border-radius: 0 0 var(--radius-md) var(--radius-md);
+    font-size: 16px; line-height: 1.8; outline: none; color: var(--text-main); overflow-y: auto;
+}
+.rich-editor:empty::before { content: attr(placeholder); color: var(--text-muted); pointer-events: none; display: block; }
+.rich-editor img { max-width: 100%; }
+
+.form-actions { display: flex; justify-content: flex-end; gap: 15px; margin-top: 30px; }
+.cancel-btn {
+    padding: 12px 30px; border-radius: 30px; border: 1px solid var(--border-light);
+    background: transparent; color: var(--text-main); cursor: pointer; font-size: 15px; font-weight: 600;
+}
+.publish-btn {
+    padding: 12px 40px; border-radius: 30px; border: none;
+    background: #10b981; color: #fff; cursor: pointer; font-size: 15px; font-weight: 600;
+}
+.publish-btn:hover { background: #059669; }
