@@ -1,4 +1,4 @@
-const SUPABASE_URL = 'https://supabase-gfxqofwv-kong.sealoshzh.site/rest/v1/';
+const SUPABASE_URL = 'https://supabase-gfxqofwv-kong.sealoshzh.site';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzg0NTkyMDAwLCJleHAiOjQxMDI0NDQ4MDB9.AACKaOqHFbTNdQ84xmtRME5htFfJcobgsjJpM_6w44s';
 
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
