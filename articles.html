@@ -10,6 +10,7 @@
 </head>
 <body>
 
+    <!-- 顶部导航 -->
     <nav class="top-nav">
         <a href="index.html">主页</a>
         <a href="story.html">宿舍图片</a>
@@ -17,39 +18,57 @@
         <a href="articles.html" class="active">社区文章</a>
     </nav>
 
-    <main class="main-container">
-        
-        <div id="view-list" class="view active">
-            <header class="hero">
+    <!-- ================= 视图 1：文章列表 ================= -->
+    <div id="view-list" class="view active">
+        <div class="articles-layout">
+            <!-- 左侧竖排标题区 -->
+            <aside class="vertical-header">
                 <h1>社区文章</h1>
                 <p>记录我们的思考与故事</p>
-            </header>
+            </aside>
 
-            <div class="toolbar-search">
-                <div class="search-box">
-                    <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                    <input type="text" id="searchInput" placeholder="Search for a project" oninput="filterArticles()">
+            <!-- 右侧内容区（带独立滚动条） -->
+            <div class="right-panel">
+                <div class="toolbar-search">
+                    <div class="search-box">
+                        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input type="text" id="searchInput" placeholder="Search for a project" oninput="filterArticles()">
+                    </div>
+                    <select class="sort-select" id="sortSelect" onchange="filterArticles()">
+                        <option value="newest">最新发布</option>
+                        <option value="oldest">最旧发布</option>
+                    </select>
+                    <button id="adminToggleBtn" class="admin-btn" onclick="toggleArticleAdmin()">管理员</button>
                 </div>
-                <select class="sort-select" id="sortSelect" onchange="filterArticles()">
-                    <option value="newest">最新发布</option>
-                    <option value="oldest">最旧发布</option>
-                </select>
-                <button id="adminToggleBtn" onclick="toggleArticleAdmin()" style="background: transparent; border: 1px solid var(--border-light); padding: 0 16px; border-radius: var(--radius-md); color: var(--text-muted); cursor: pointer; font-size: 14px;">管理员</button>
+
+                <div class="article-grid" id="articleList"></div>
             </div>
-
-            <div class="article-grid" id="articleList"></div>
-
-            <button class="fab-btn" onclick="showView('create')">
-                <svg viewBox="0 0 24 24" width="28" height="28" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-            </button>
         </div>
-        <div id="view-detail" class="view">
+
+        <!-- 右下角悬浮发布按钮 -->
+        <button class="fab-btn" onclick="showView('create')" title="发布文章">
+            <svg viewBox="0 0 24 24" width="28" height="28" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+        </button>
+    </div>
+
+    <!-- ================= 视图 2：文章详情 ================= -->
+    <div id="view-detail" class="view">
+        <main class="main-container">
             <button class="back-btn" onclick="showView('list')">← 返回列表</button>
             <div class="article-content-wrapper" id="detailContent"></div>
-        </div>
+        </main>
+    </div>
 
-        <div id="view-create" class="view">
-            <header class="hero" style="margin-bottom: 20px;">
+    <!-- ================= 视图 3：创建文章 ================= -->
+    <div id="view-create" class="view">
+        <main class="main-container">
+            <header class="hero" style="margin-top: 40px; margin-bottom: 20px;">
                 <h1>创建文章</h1>
             </header>
 
@@ -62,19 +81,20 @@
                 <label>文章标题 <span style="color:red">*</span></label>
                 <input type="text" id="articleTitle" placeholder="起一个吸引人的标题">
             </div>
+
             <div class="form-group">
                 <label>正文 <span style="color:red">*</span></label>
                 <div class="editor-toolbar">
-                    <button onclick="execCmd('bold')"><b>B</b></button>
-                    <button onclick="execCmd('strikeThrough')"><del>S</del></button>
-                    <button onclick="execCmd('underline')"><u>U</u></button>
-                    <button onclick="execCmd('hiliteColor', '#ffeb3b')" title="荧光笔">🖍️</button>
+                    <button type="button" onclick="execCmd('bold')" title="加粗"><b>B</b></button>
+                    <button type="button" onclick="execCmd('strikeThrough')" title="删除线"><del>S</del></button>
+                    <button type="button" onclick="execCmd('underline')" title="下划线"><u>U</u></button>
+                    <button type="button" onclick="execCmd('hiliteColor', '#ffeb3b')" title="荧光笔">🖍️</button>
                     <input type="color" onchange="execCmd('foreColor', this.value)" title="字体颜色">
-                    <button onclick="execCmd('formatBlock', 'blockquote')" title="引用">❝</button>
-                    <button onclick="insertTable()" title="表格">▦</button>
-                    <button onclick="insertTOC()" title="目录">📑</button>
-                    <button onclick="document.getElementById('articleImgInput').click()" title="图片">🖼️</button>
-                    <button onclick="toggleEmojiPicker(event)" title="表情">🎭</button>
+                    <button type="button" onclick="execCmd('formatBlock', 'blockquote')" title="引用">❝</button>
+                    <button type="button" onclick="insertTable()" title="表格">▦</button>
+                    <button type="button" onclick="insertTOC()" title="目录">📑</button>
+                    <button type="button" onclick="document.getElementById('articleImgInput').click()" title="图片">🖼️</button>
+                    <button type="button" onclick="toggleEmojiPicker(event)" title="表情">🎭</button>
                     <input type="file" id="articleImgInput" accept="image/*" style="display:none;" onchange="uploadArticleImage(this)">
                 </div>
                 <div id="articleBody" class="rich-editor" contenteditable="true" placeholder="在这里开始创作..."></div>
@@ -85,11 +105,11 @@
                 <button class="cancel-btn" onclick="showView('list')">取消</button>
                 <button class="publish-btn" onclick="publishArticle()">发布</button>
             </div>
-        </div>
+        </main>
+    </div>
 
-    </main>
-
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- 引入 SDK 与脚本 -->
+    <script src="assets/js/appwrite.js"></script>
     <script src="assets/js/theme.js"></script>
     <script src="assets/js/articles.js" defer></script>
 </body>
