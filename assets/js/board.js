@@ -21,7 +21,6 @@ const submitBtn = document.getElementById('submitBtn');
 const statusSpan = document.getElementById('status');
 const replyHint = document.getElementById('replyHint');
 const replyText = document.getElementById('replyText');
-const loadMoreBtn = document.getElementById('loadMoreBtn');
 const adminModal = document.getElementById('adminModal');
 const adminPasswordInput = document.getElementById('adminPasswordInput');
 const adminModeBtn = document.getElementById('adminModeBtn');
@@ -30,6 +29,7 @@ const editModal = document.getElementById('editModal');
 const editEmojiPicker = document.getElementById('editEmojiPicker');
 const editContentInput = document.getElementById('editContentInput');
 const editContentContainer = document.getElementById('editContentContainer');
+const editImageInput = document.getElementById('editImageInput');
 
 let currentReplyId = null;
 
@@ -59,11 +59,7 @@ const emojiList = [
 function escapeHTML(str) {
     if (str === null || str === undefined) return '';
     return str.toString().replace(/[&<>"']/g, match => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#039;'
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
     }[match]));
 }
 
@@ -78,14 +74,13 @@ function linkify(text) {
 
 function parseContent(text) {
     if (!text) return '';
-
     const placeholders = [];
     let html = text;
 
     html = html.replace(/\[img:(.*?)\]/g, (match, url) => {
         const idx = placeholders.length;
         const safeUrl = escapeHTML(url.trim());
-        placeholders.push(`<img src="${safeUrl}" class="inline-photo" onclick="showPreview('${safeUrl}')">`);
+        placeholders.push(`<img src="${safeUrl}" class="inline-photo" onclick="showPreview(this.src)">`);
         return `@@DORM_IMG_PLACEHOLDER_${idx}@@`;
     });
 
@@ -99,9 +94,7 @@ function parseContent(text) {
     });
 
     html = linkify(html);
-
     html = html.replace(/@@DORM_IMG_PLACEHOLDER_(\d+)@@/g, (match, idx) => placeholders[Number(idx)] || '');
-
     return html;
 }
 
@@ -139,14 +132,12 @@ function generateAvatar(uid, customLetter, customColor) {
     for (let i = 0; i < uid.length; i++) hash = uid.charCodeAt(i) + ((hash << 5) - hash);
 
     const bgColor = customColor || colors[Math.abs(hash) % colors.length];
-
     let letter = customLetter;
     if (!letter || letter === '匿' || String(letter).trim() === '') {
         const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
         letter = chars[Math.abs(hash) % chars.length];
     }
-
-    return `<div class="avatar" style="background-color: ${bgColor};">${escapeHTML(letter)}</div>`;
+    return `<div class="avatar" style="background-color:${bgColor};">${escapeHTML(letter)}</div>`;
 }
 
 function createMessageHTML(msg, isReply = false) {
@@ -155,7 +146,6 @@ function createMessageHTML(msg, isReply = false) {
     const timeStr = formatRelativeTime(msg.created_at);
     const safeContent = parseContent(msg.content || '');
     const avatarHtml = generateAvatar(msg.device_id, msg.avatar_letter, msg.avatar_color);
-
     const isLiked = likedMessages.includes(msg.id);
     const likeBtnText = isLiked ? '已赞' : `赞 ${msg.likes || 0}`;
     const mainMsgId = isReply ? msg.parent_id : msg.id;
@@ -173,7 +163,7 @@ function createMessageHTML(msg, isReply = false) {
     let legacyImageHtml = '';
     if (msg.image_url) {
         msg.image_url.split(',').forEach(url => {
-            if (url.trim()) legacyImageHtml += `<div><img src="${url}" class="inline-photo" onclick="showPreview('${url}')" style="max-height: 250px;" /></div>`;
+            if (url.trim()) legacyImageHtml += `<div><img src="${url}" class="inline-photo" onclick="showPreview('${url}')" style="max-height:250px;" /></div>`;
         });
     }
 
@@ -196,14 +186,22 @@ function createMessageHTML(msg, isReply = false) {
 function renderSkeleton() {
     let skeletonHtml = '';
     for (let i = 0; i < 3; i++) {
-        skeletonHtml += `<div class="skeleton-item"><div class="skeleton-avatar"></div><div class="skeleton-body"><div class="skeleton-text" style="width: 30%;"></div><div class="skeleton-text" style="width: 80%;"></div><div class="skeleton-text" style="width: 60%;"></div></div></div>`;
+        skeletonHtml += `
+            <div class="skeleton-item">
+                <div class="skeleton-avatar"></div>
+                <div class="skeleton-body">
+                    <div class="skeleton-text" style="width:30%;"></div>
+                    <div class="skeleton-text" style="width:82%;"></div>
+                    <div class="skeleton-text" style="width:60%; margin-bottom:0;"></div>
+                </div>
+            </div>
+        `;
     }
     messageList.innerHTML = skeletonHtml;
 }
 
 async function loadMessages() {
     renderSkeleton();
-    if (loadMoreBtn) loadMoreBtn.style.display = 'none';
 
     try {
         const { data: mainMessages, error } = await supabaseClient
@@ -216,7 +214,7 @@ async function loadMessages() {
 
         const safeMain = mainMessages || [];
         if (safeMain.length === 0) {
-            messageList.innerHTML = '<p style="text-align:center; color:#999; padding: 40px 0;">这里静悄悄的，快来发布第一条留言吧！</p>';
+            messageList.innerHTML = '<p style="text-align:center; color:#999; padding:40px 0;">这里静悄悄的，快来发布第一条留言吧！</p>';
             allMessagesCache = [];
             return;
         }
@@ -251,13 +249,12 @@ async function loadMessages() {
                 const body = item.querySelector('.message-body');
                 if (body) body.insertAdjacentHTML('beforeend', repliesHtml);
             }
-
             messageList.appendChild(item);
         });
     } catch (error) {
         console.error('加载数据或渲染失败:', error);
         messageList.innerHTML = `
-            <div style="text-align:center; padding: 40px 0;">
+            <div style="text-align:center; padding:40px 0;">
                 <p style="color:#d32f2f; font-weight:bold; margin-bottom:10px;">加载失败</p>
                 <p style="color:#666; font-size:13px; background:rgba(255,255,255,0.1); padding:12px; border-radius:8px; word-break:break-all; border:1px solid #ffcccc;">${escapeHTML(error.message || String(error))}</p>
                 <button onclick="loadMessages()" style="margin-top:20px; padding:10px 24px; border-radius:30px; border:none; background:var(--primary); color:var(--bg-color); cursor:pointer; font-weight:bold;">重新加载</button>
@@ -268,462 +265,37 @@ async function loadMessages() {
 
 function loadMore() { }
 
-let terminalState = 'NORMAL';
-
-function toggleTerminal() {
-    const drawer = document.getElementById('terminalDrawer');
-    if (!drawer) return;
-    drawer.classList.toggle('open');
-    if (drawer.classList.contains('open')) document.getElementById('terminalInput')?.focus();
-}
-
-function handleTerminalCommand(event) {
-    if (event.key !== 'Enter') return;
-
-    const input = document.getElementById('terminalInput');
-    const cmd = input.value.trim();
-    if (!cmd) return;
-
-    const out = document.getElementById('terminalOutput');
-    out.innerHTML += `<div style="color:#fff;">&gt; ${escapeHTML(cmd)}</div>`;
-
-    if (terminalState === 'WAIT_PASSWORD') {
-        if (cmd === '2013723Qaz') {
-            out.innerHTML += `<div style="color:#00ff00;">[成功] 密码正确，管理员权限已激活。</div>`;
-            isAdminMode = true;
-            if (adminModeBtn) {
-                adminModeBtn.textContent = '退出终端管理';
-                adminModeBtn.style.color = 'var(--text-main)';
-            }
-            loadMessages();
-        } else {
-            out.innerHTML += `<div style="color:#ff4444;">[错误] 密码错误，操作已取消。</div>`;
-        }
-        terminalState = 'NORMAL';
-        input.value = '';
-        out.scrollTop = out.scrollHeight;
-        return;
-    }
-
-    if (cmd === 'help') {
-        out.innerHTML += `
-            <div style="color:#00ffff; margin-top:8px;">=== 指令列表 ===</div>
-            <div><span style="color:#00ff00;">help</span> : 查看此帮助菜单</div>
-            <div><span style="color:#00ff00;">Admin</span> : 进入管理员验证</div>
-            <div><span style="color:#00ff00;">web_game1</span> : 启动合成2048</div>
-            <div><span style="color:#00ff00;">web_game2</span> : 启动极简贪吃蛇</div>
-            <div><span style="color:#00ff00;">web_MC</span> : 启动本地 OpusMC 网页版</div>
-            <div><span style="color:#00ff00;">matrix</span> : 触发代码雨特效</div>
-            <div><span style="color:#00ff00;">theme dark/light</span> : 切换深/浅色模式</div>
-            <div><span style="color:#00ff00;">whoami</span> : 查看当前身份信息</div>
-            <div><span style="color:#00ff00;">date</span> : 查看当前时间</div>
-            <div><span style="color:#00ff00;">logout</span> : 退出管理员模式</div>
-            <div><span style="color:#00ff00;">clear</span> : 清空终端屏幕</div>
-            <div style="margin-bottom:8px;"></div>
-        `;
-    } else if (cmd === 'Admin') {
-        terminalState = 'WAIT_PASSWORD';
-        out.innerHTML += `<div style="color:#ffaa00;">[系统] 请输入管理员密码：</div>`;
-    } else if (cmd === 'logout') {
-        isAdminMode = false;
-        if (adminModeBtn) {
-            adminModeBtn.textContent = '终端';
-            adminModeBtn.style.color = 'var(--text-muted)';
-        }
-        loadMessages();
-        out.innerHTML += `<div style="color:#ffaa00;">[系统] 已退出管理员模式。</div>`;
-    } else if (cmd === 'web_game1') {
-        out.innerHTML += `<div style="color:#00ff00;">[启动] 正在打开合成 2048...</div>`;
-        open2048Game();
-        toggleTerminal();
-    } else if (cmd === 'web_game2') {
-        out.innerHTML += `<div style="color:#00ff00;">[启动] 正在打开贪吃蛇...</div>`;
-        openSnakeGame();
-        toggleTerminal();
-    } else if (cmd === 'web_MC') {
-        out.innerHTML += `<div style="color:#00ff00;">[启动] 正在加载本地 OpusMC...</div>`;
-        openMCGame();
-        toggleTerminal();
-    } else if (cmd === 'matrix') {
-        out.innerHTML += `<div style="color:#00ff00;">[特效] Wake up, Neo...</div>`;
-        toggleTerminal();
-        triggerMatrixEffect();
-    } else if (cmd === 'date') {
-        out.innerHTML += `<div style="color:#00ff00;">当前时间: ${new Date().toLocaleString()}</div>`;
-    } else if (cmd === 'whoami') {
-        const role = isAdminMode ? '管理员 (Admin)' : '普通访客 (Guest)';
-        const dev = deviceId.substring(0, 8) + '...';
-        out.innerHTML += `<div style="color:#00ff00;">角色: ${role}<br>设备ID: ${dev}</div>`;
-    } else if (cmd === 'theme dark') {
-        document.body.classList.add('dark-mode');
-        localStorage.setItem('dorm_theme', 'dark');
-        out.innerHTML += `<div style="color:#00ff00;">[系统] 已切换至夜间模式。</div>`;
-    } else if (cmd === 'theme light') {
-        document.body.classList.remove('dark-mode');
-        localStorage.setItem('dorm_theme', 'light');
-        out.innerHTML += `<div style="color:#00ff00;">[系统] 已恢复日间模式。</div>`;
-    } else if (cmd === 'clear') {
-        out.innerHTML = '';
-    } else {
-        out.innerHTML += `<div style="color:#ff4444;">[错误] 未知指令，输入 'help' 查看所有命令。</div>`;
-    }
-
-    input.value = '';
-    out.scrollTop = out.scrollHeight;
-}
-
-function triggerMatrixEffect() {
-    const canvas = document.createElement('canvas');
-    canvas.style.cssText = 'position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none;z-index:99999;opacity:0.8;';
-    document.body.appendChild(canvas);
-    const ctx = canvas.getContext('2d');
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-
-    const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*';
-    const fontSize = 16;
-    const columns = canvas.width / fontSize;
-    const drops = Array(Math.floor(columns)).fill(1);
-
-    const interval = setInterval(() => {
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = '#0F0';
-        ctx.font = fontSize + 'px monospace';
-        for (let i = 0; i < drops.length; i++) {
-            const text = letters[Math.floor(Math.random() * letters.length)];
-            ctx.fillText(text, i * fontSize, drops[i] * fontSize);
-            if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
-            drops[i]++;
-        }
-    }, 33);
-
-    setTimeout(() => {
-        clearInterval(interval);
-        canvas.remove();
-    }, 5000);
-}
-
-function closeGame() {
-    const gameContainer = document.getElementById('gameContainer');
-    const gameBody = document.getElementById('gameBody');
-    if (gameContainer) gameContainer.classList.remove('open');
-    if (gameBody) gameBody.innerHTML = '';
-}
-
-let b2048 = [];
-let s2048 = 0;
-let isGameOver = false;
-
-function open2048Game() {
-    const gameContainer = document.getElementById('gameContainer');
-    const gameTitle = document.getElementById('gameTitle');
-    const gameBody = document.getElementById('gameBody');
-    if (!gameContainer || !gameBody) return;
-
-    gameContainer.classList.add('open');
-    if (gameTitle) gameTitle.textContent = '合成 2048';
-
-    gameBody.innerHTML = `
-        <div id="game2048-board"></div>
-        <div style="margin-top: 20px; display:flex; gap:20px; align-items:center;">
-            <button onclick="init2048()" style="padding: 10px 20px; border-radius: 8px; border: none; background: #8f7a66; color: #fff; cursor: pointer; font-weight:bold;">重新开始</button>
-            <span style="font-size:18px; font-weight:bold; color:#776e65;">分数: <span id="score2048">0</span></span>
-        </div>
-    `;
-    init2048();
-}
-
-function init2048() {
-    b2048 = Array(4).fill(null).map(() => Array(4).fill(0));
-    s2048 = 0;
-    isGameOver = false;
-    addRandomTile2048();
-    addRandomTile2048();
-    render2048();
-}
-
-function addRandomTile2048() {
-    const empty = [];
-    for (let r = 0; r < 4; r++) {
-        for (let c = 0; c < 4; c++) {
-            if (b2048[r][c] === 0) empty.push({ r, c });
-        }
-    }
-    if (empty.length > 0) {
-        const { r, c } = empty[Math.floor(Math.random() * empty.length)];
-        b2048[r][c] = Math.random() < 0.9 ? 2 : 4;
-    }
-}
-
-function render2048() {
-    const boardEl = document.getElementById('game2048-board');
-    if (!boardEl) return;
-    boardEl.innerHTML = '';
-
-    const colors = { 0:'#cdc1b4', 2:'#eee4da', 4:'#ede0c8', 8:'#f2b179', 16:'#f59563', 32:'#f67c5f', 64:'#f65e3b', 128:'#edcf72', 256:'#edcc61', 512:'#edc850', 1024:'#edc53f', 2048:'#edc22e' };
-    const textColors = { 2:'#776e65', 4:'#776e65' };
-
-    for (let r = 0; r < 4; r++) {
-        for (let c = 0; c < 4; c++) {
-            const val = b2048[r][c];
-            const cell = document.createElement('div');
-            cell.style.cssText = `background:${colors[val] || '#3c3a32'}; color:${textColors[val] || '#f9f6f2'}; font-size:${val >= 1024 ? '20px' : '28px'};`;
-            cell.textContent = val === 0 ? '' : val;
-            boardEl.appendChild(cell);
-        }
-    }
-    const scoreEl = document.getElementById('score2048');
-    if (scoreEl) scoreEl.textContent = s2048;
-}
-
-function move2048(dir) {
-    if (isGameOver) return;
-    const oldBoard = JSON.parse(JSON.stringify(b2048));
-    const rotations = { left: 0, up: 1, right: 2, down: 3 };
-
-    for (let i = 0; i < rotations[dir]; i++) b2048 = rotateRight2048(b2048);
-
-    for (let r = 0; r < 4; r++) {
-        let row = b2048[r].filter(v => v !== 0);
-        for (let i = 0; i < row.length - 1; i++) {
-            if (row[i] === row[i + 1]) {
-                row[i] *= 2;
-                s2048 += row[i];
-                row.splice(i + 1, 1);
-            }
-        }
-        while (row.length < 4) row.push(0);
-        b2048[r] = row;
-    }
-
-    for (let i = 0; i < (4 - rotations[dir]) % 4; i++) b2048 = rotateRight2048(b2048);
-
-    if (JSON.stringify(b2048) !== JSON.stringify(oldBoard)) {
-        addRandomTile2048();
-        render2048();
-    }
-}
-
-function rotateRight2048(matrix) {
-    const res = Array(4).fill(null).map(() => Array(4).fill(0));
-    for (let r = 0; r < 4; r++) {
-        for (let c = 0; c < 4; c++) {
-            res[c][3 - r] = matrix[r][c];
-        }
-    }
-    return res;
-}
-
-let snakeInterval;
-let snakeCanvas, snakeCtx, snake, snakeDir, snakeFood, snakeScore;
-
-function openSnakeGame() {
-    const gameContainer = document.getElementById('gameContainer');
-    const gameTitle = document.getElementById('gameTitle');
-    const gameBody = document.getElementById('gameBody');
-    if (!gameContainer || !gameBody) return;
-
-    gameContainer.classList.add('open');
-    if (gameTitle) gameTitle.textContent = '极简贪吃蛇';
-
-    gameBody.innerHTML = `
-        <canvas id="snakeCanvas" width="300" height="300" style="background:#111; border-radius:12px; touch-action:none;"></canvas>
-        <div style="margin-top:15px; display:flex; justify-content:space-between; width:100%; max-width:300px; font-weight:bold;">
-            <span>分数: <span id="snakeScore">0</span></span>
-            <button onclick="initSnakeGame()" style="padding: 5px 15px; border-radius: 8px; border: none; background: #333; color: #fff; cursor: pointer;">重新开始</button>
-        </div>
-        <div style="margin-top:10px; color:#888; font-size:12px;">使用方向键或滑动屏幕控制</div>
-    `;
-    initSnakeGame();
-}
-
-function initSnakeGame() {
-    if (snakeInterval) clearInterval(snakeInterval);
-    snakeCanvas = document.getElementById('snakeCanvas');
-    snakeCtx = snakeCanvas.getContext('2d');
-    snake = [{ x: 10, y: 10 }];
-    snakeDir = 'RIGHT';
-    snakeScore = 0;
-    const scoreEl = document.getElementById('snakeScore');
-    if (scoreEl) scoreEl.textContent = snakeScore;
-    generateSnakeFood();
-
-    snakeInterval = setInterval(updateSnake, 150);
-}
-
-function generateSnakeFood() {
-    snakeFood = { x: Math.floor(Math.random() * 15), y: Math.floor(Math.random() * 15) };
-    if (snake.some(s => s.x === snakeFood.x && s.y === snakeFood.y)) generateSnakeFood();
-}
-
-function updateSnake() {
-    if (!snakeCtx) return;
-    const head = { ...snake[0] };
-    if (snakeDir === 'UP') head.y--;
-    if (snakeDir === 'DOWN') head.y++;
-    if (snakeDir === 'LEFT') head.x--;
-    if (snakeDir === 'RIGHT') head.x++;
-
-    if (head.x < 0 || head.x >= 15 || head.y < 0 || head.y >= 15 || snake.some(s => s.x === head.x && s.y === head.y)) {
-        clearInterval(snakeInterval);
-        snakeCtx.fillStyle = 'rgba(0,0,0,0.7)';
-        snakeCtx.fillRect(0, 0, 300, 300);
-        snakeCtx.fillStyle = '#ff4444';
-        snakeCtx.font = '24px sans-serif';
-        snakeCtx.textAlign = 'center';
-        snakeCtx.fillText('游戏结束', 150, 150);
-        return;
-    }
-
-    snake.unshift(head);
-
-    if (head.x === snakeFood.x && head.y === snakeFood.y) {
-        snakeScore += 10;
-        const scoreEl = document.getElementById('snakeScore');
-        if (scoreEl) scoreEl.textContent = snakeScore;
-        generateSnakeFood();
-    } else {
-        snake.pop();
-    }
-
-    snakeCtx.fillStyle = '#111';
-    snakeCtx.fillRect(0, 0, 300, 300);
-    snakeCtx.fillStyle = '#ff4444';
-    snakeCtx.fillRect(snakeFood.x * 20, snakeFood.y * 20, 18, 18);
-    snakeCtx.fillStyle = '#00ff00';
-    snake.forEach(s => snakeCtx.fillRect(s.x * 20, s.y * 20, 18, 18));
-}
-
-document.addEventListener('keydown', (e) => {
-    const gameContainer = document.getElementById('gameContainer');
-    const gameTitle = document.getElementById('gameTitle');
-    if (!gameContainer || !gameContainer.classList.contains('open') || !gameTitle) return;
-
-    const title = gameTitle.textContent;
-    if (title === '合成 2048') {
-        if (e.key === 'ArrowUp') { e.preventDefault(); move2048('up'); }
-        if (e.key === 'ArrowDown') { e.preventDefault(); move2048('down'); }
-        if (e.key === 'ArrowLeft') { e.preventDefault(); move2048('left'); }
-        if (e.key === 'ArrowRight') { e.preventDefault(); move2048('right'); }
-    } else if (title === '极简贪吃蛇') {
-        if (e.key === 'ArrowUp' && snakeDir !== 'DOWN') snakeDir = 'UP';
-        if (e.key === 'ArrowDown' && snakeDir !== 'UP') snakeDir = 'DOWN';
-        if (e.key === 'ArrowLeft' && snakeDir !== 'RIGHT') snakeDir = 'LEFT';
-        if (e.key === 'ArrowRight' && snakeDir !== 'LEFT') snakeDir = 'RIGHT';
-    }
-});
-
-let touchX = 0, touchY = 0;
-document.addEventListener('touchstart', (e) => {
-    const gameContainer = document.getElementById('gameContainer');
-    if (!gameContainer || !gameContainer.classList.contains('open')) return;
-    touchX = e.touches[0].clientX;
-    touchY = e.touches[0].clientY;
-});
-
-document.addEventListener('touchend', (e) => {
-    const gameContainer = document.getElementById('gameContainer');
-    const gameTitle = document.getElementById('gameTitle');
-    if (!gameContainer || !gameContainer.classList.contains('open') || !gameTitle) return;
-
-    const dx = e.changedTouches[0].clientX - touchX;
-    const dy = e.changedTouches[0].clientY - touchY;
-    const title = gameTitle.textContent;
-
-    if (title === '合成 2048') {
-        if (Math.abs(dx) > 30 || Math.abs(dy) > 30) {
-            if (Math.abs(dx) > Math.abs(dy)) {
-                if (dx > 0) move2048('right'); else move2048('left');
-            } else {
-                if (dy > 0) move2048('down'); else move2048('up');
-            }
-        }
-    } else if (title === '极简贪吃蛇') {
-        if (Math.abs(dx) > 30 || Math.abs(dy) > 30) {
-            if (Math.abs(dx) > Math.abs(dy)) {
-                if (dx > 0 && snakeDir !== 'LEFT') snakeDir = 'RIGHT';
-                else if (dx < 0 && snakeDir !== 'RIGHT') snakeDir = 'LEFT';
-            } else {
-                if (dy > 0 && snakeDir !== 'UP') snakeDir = 'DOWN';
-                else if (dy < 0 && snakeDir !== 'DOWN') snakeDir = 'UP';
-            }
-        }
-    }
-});
-
-function openMCGame() {
-    const gameContainer = document.getElementById('gameContainer');
-    const gameTitle = document.getElementById('gameTitle');
-    const gameBody = document.getElementById('gameBody');
-    if (!gameContainer || !gameBody) return;
-
-    gameContainer.classList.add('open');
-    if (gameTitle) gameTitle.textContent = 'OpusMC 网页版';
-    gameBody.innerHTML = `<iframe src="web_mc/game/index.html" style="width: 100%; height: 500px; border: none; border-radius: 8px;" allowfullscreen></iframe>`;
-}
-
-function initEmojiPicker(pickerElement, targetInput) {
-    if (!pickerElement || !targetInput) return;
-    emojiList.forEach(imgName => {
-        const img = document.createElement('img');
-        img.src = `assets/emoji/${encodeURIComponent(imgName)}`;
-        img.loading = "lazy";
-        img.onclick = (e) => {
-            e.stopPropagation();
-            insertCustomEmoji(targetInput, imgName);
-            pickerElement.style.display = 'none';
-            checkSubmitState();
-        };
-        pickerElement.appendChild(img);
-    });
-}
-
-initEmojiPicker(emojiPicker, messageInput);
-initEmojiPicker(editEmojiPicker, editContentInput);
-
 function checkSubmitState() {
     if (!submitBtn || !messageInput) return;
     const content = getEditorContent(messageInput);
     submitBtn.disabled = (content === '');
 }
 
-if (messageInput) {
-    messageInput.addEventListener('input', checkSubmitState);
-}
+function getEditorContent(element) {
+    if (!element) element = messageInput;
+    let text = '';
 
-if (imageInput) {
-    imageInput.addEventListener('change', async function(e) {
-        const files = e.target.files;
-        if (files.length === 0) return;
-
-        statusSpan.textContent = '图片上传中...';
-        statusSpan.style.color = '#0066cc';
-
-        for (let i = 0; i < files.length; i++) {
-            const file = files[i];
-            if (file.size > 2 * 1024 * 1024) {
-                alert(`第 ${i + 1} 张图片不能超过 2MB 哦！`);
-                continue;
+    function traverse(node) {
+        if (node.nodeType === 3) {
+            text += node.nodeValue;
+        } else if (node.nodeName === 'IMG') {
+            if (node.classList.contains('inline-emoji')) {
+                text += `[e:${node.dataset.name || node.getAttribute('data-name')}]`;
+            } else {
+                text += `[img:${node.getAttribute('src')}]`;
             }
-            try {
-                const filePath = `${Date.now()}-${i}-${file.name}`;
-                const { error: uploadError } = await supabaseClient.storage.from('message-images').upload(filePath, file);
-                if (uploadError) throw uploadError;
-                const { data: urlData } = supabaseClient.storage.from('message-images').getPublicUrl(filePath);
-
-                messageInput.focus();
-                document.execCommand('insertHTML', false, `<img src="${urlData.publicUrl}" class="inline-photo" onclick="showPreview('${urlData.publicUrl}')">`);
-            } catch (err) {
-                console.error(err);
-                alert('图片上传失败');
-            }
+        } else if (node.nodeName === 'BR') {
+            text += '\n';
+        } else if (node.nodeType === 1) {
+            const isBlock = window.getComputedStyle(node).display === 'block';
+            if (isBlock && text.length > 0 && !text.endsWith('\n')) text += '\n';
+            for (const child of node.childNodes) traverse(child);
+            if (isBlock && !text.endsWith('\n')) text += '\n';
         }
+    }
 
-        statusSpan.textContent = '';
-        imageInput.value = '';
-        checkSubmitState();
-    });
+    for (const child of element.childNodes) traverse(child);
+    return text.replace(/\u200B/g, '').trim();
 }
 
 function insertCustomEmoji(targetInput, imgName) {
@@ -756,32 +328,45 @@ function insertCustomEmoji(targetInput, imgName) {
     }
 }
 
-function getEditorContent(element) {
-    if (!element) element = messageInput;
-    let text = '';
+/* 表情包骨架屏初始化 */
+function initEmojiPicker(pickerElement, targetInput) {
+    if (!pickerElement || !targetInput) return;
+    pickerElement.innerHTML = '';
 
-    function traverse(node) {
-        if (node.nodeType === 3) {
-            text += node.nodeValue;
-        } else if (node.nodeName === 'IMG') {
-            if (node.classList.contains('inline-emoji')) {
-                text += `[e:${node.dataset.name || node.getAttribute('data-name')}]`;
-            } else {
-                text += `[img:${node.getAttribute('src')}]`;
-            }
-        } else if (node.nodeName === 'BR') {
-            text += '\n';
-        } else if (node.nodeType === 1) {
-            const isBlock = window.getComputedStyle(node).display === 'block';
-            if (isBlock && text.length > 0 && !text.endsWith('\n')) text += '\n';
-            for (const child of node.childNodes) traverse(child);
-            if (isBlock && !text.endsWith('\n')) text += '\n';
-        }
-    }
+    emojiList.forEach(imgName => {
+        const wrap = document.createElement('div');
+        wrap.className = 'emoji-item';
 
-    for (const child of element.childNodes) traverse(child);
-    return text.replace(/\u200B/g, '').trim();
+        const img = document.createElement('img');
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.alt = imgName;
+        img.src = `assets/emoji/${encodeURIComponent(imgName)}`;
+
+        img.onload = () => {
+            wrap.classList.add('loaded');
+            wrap.classList.remove('error');
+        };
+        img.onerror = () => {
+            wrap.classList.remove('loaded');
+            wrap.classList.add('error');
+            wrap.innerHTML = `<span class="emoji-fallback">失败</span>`;
+        };
+
+        wrap.onclick = (e) => {
+            e.stopPropagation();
+            insertCustomEmoji(targetInput, imgName);
+            pickerElement.style.display = 'none';
+            checkSubmitState();
+        };
+
+        wrap.appendChild(img);
+        pickerElement.appendChild(wrap);
+    });
 }
+
+initEmojiPicker(emojiPicker, messageInput);
+initEmojiPicker(editEmojiPicker, editContentInput);
 
 function toggleEmojiPicker(event) {
     if (event) event.stopPropagation();
@@ -803,21 +388,142 @@ document.addEventListener('click', () => {
 if (emojiPicker) emojiPicker.addEventListener('click', e => e.stopPropagation());
 if (editEmojiPicker) editEmojiPicker.addEventListener('click', e => e.stopPropagation());
 
-function toggleAdminMode() {
-    if (isAdminMode) {
-        isAdminMode = false;
-        if (adminModeBtn) {
-            adminModeBtn.textContent = '终端';
-            adminModeBtn.style.color = 'var(--text-muted)';
-        }
-        loadMessages();
-    } else {
-        toggleTerminal();
-    }
+if (messageInput) messageInput.addEventListener('input', checkSubmitState);
+
+/* 上传进度条 */
+function ensureUploadProgressUI() {
+    let wrap = document.getElementById('uploadProgressWrap');
+    if (wrap) return wrap;
+
+    const composer = document.querySelector('.composer');
+    if (!composer) return null;
+
+    wrap = document.createElement('div');
+    wrap.id = 'uploadProgressWrap';
+    wrap.className = 'upload-progress-wrap';
+    wrap.innerHTML = `
+        <div class="upload-progress-track">
+            <div class="upload-progress-bar" id="uploadProgressBar"></div>
+        </div>
+        <div class="upload-progress-text">
+            <span id="uploadProgressLabel">准备上传...</span>
+            <span id="uploadProgressPercent">0%</span>
+        </div>
+    `;
+    composer.appendChild(wrap);
+    return wrap;
 }
 
-if (adminModeBtn) {
-    adminModeBtn.onclick = toggleAdminMode;
+function setUploadProgress(percent, label) {
+    const wrap = ensureUploadProgressUI();
+    if (!wrap) return;
+    const bar = document.getElementById('uploadProgressBar');
+    const pct = document.getElementById('uploadProgressPercent');
+    const lab = document.getElementById('uploadProgressLabel');
+    const safe = Math.max(0, Math.min(100, Math.round(percent)));
+    if (bar) bar.style.width = safe + '%';
+    if (pct) pct.textContent = safe + '%';
+    if (lab && label) lab.textContent = label;
+    wrap.style.display = 'block';
+}
+
+function hideUploadProgress(delay = 500) {
+    const wrap = document.getElementById('uploadProgressWrap');
+    if (!wrap) return;
+    setTimeout(() => {
+        wrap.style.display = 'none';
+        const bar = document.getElementById('uploadProgressBar');
+        const pct = document.getElementById('uploadProgressPercent');
+        if (bar) bar.style.width = '0%';
+        if (pct) pct.textContent = '0%';
+    }, delay);
+}
+
+/* 用 XHR 上传到 Supabase，拿到真实进度 */
+function uploadToSupabaseWithProgress(file, filePath) {
+    return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        const url = `${SUPABASE_URL}/storage/v1/object/message-images/${encodeURIComponent(filePath)}`;
+
+        xhr.open('POST', url, true);
+        xhr.setRequestHeader('Authorization', `Bearer ${SUPABASE_ANON_KEY}`);
+        xhr.setRequestHeader('apikey', SUPABASE_ANON_KEY);
+        xhr.setRequestHeader('x-upsert', 'true');
+        xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+
+        xhr.upload.onprogress = (e) => {
+            if (e.lengthComputable) {
+                const percent = Math.round((e.loaded / e.total) * 100);
+                setUploadProgress(percent, `正在上传 ${file.name}`);
+            }
+        };
+
+        xhr.onload = () => {
+            if (xhr.status >= 200 && xhr.status < 300) {
+                setUploadProgress(100, '上传完成');
+                resolve(JSON.parse(xhr.responseText || '{}'));
+            } else {
+                reject(new Error(`上传失败 (${xhr.status})：${xhr.responseText || ''}`));
+            }
+        };
+
+        xhr.onerror = () => reject(new Error('网络错误，上传失败'));
+        xhr.send(file);
+    });
+}
+
+async function uploadFilesToEditor(input, editorEl) {
+    const files = Array.from(input.files || []);
+    if (!files.length || !editorEl) return;
+
+    for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        if (file.size > 10 * 1024 * 1024) {
+            alert(`第 ${i + 1} 张图片不能超过 10MB 哦！`);
+            continue;
+        }
+
+        try {
+            setUploadProgress(0, `准备上传 ${file.name}`);
+            const filePath = `${Date.now()}-${i}-${file.name}`;
+            await uploadToSupabaseWithProgress(file, filePath);
+
+            const { data: urlData } = supabaseClient.storage
+                .from('message-images')
+                .getPublicUrl(filePath);
+
+            editorEl.focus();
+            document.execCommand(
+                'insertHTML',
+                false,
+                `<img src="${urlData.publicUrl}" class="inline-photo" onclick="showPreview(this.src)">`
+            );
+        } catch (err) {
+            console.error(err);
+            alert('图片上传失败：' + err.message);
+        }
+    }
+
+    input.value = '';
+    hideUploadProgress();
+    checkSubmitState();
+}
+
+if (imageInput) {
+    imageInput.addEventListener('change', function () {
+        uploadFilesToEditor(imageInput, messageInput);
+    });
+}
+
+if (editImageInput) {
+    editImageInput.addEventListener('change', function () {
+        uploadFilesToEditor(editImageInput, editContentInput);
+    });
+}
+
+function removeEditImages() {
+    if (!editContentInput) return;
+    editContentInput.querySelectorAll('img.inline-photo').forEach(img => img.remove());
 }
 
 function verifyAdminLogin() {
@@ -852,12 +558,17 @@ function openEditModal(msgId) {
 
     if (editContentInput) {
         editContentInput.innerHTML = parseContent(msg.content || '').replace(/\n/g, '<br>');
+        editContentInput.querySelectorAll('img.inline-photo').forEach(img => {
+            img.removeAttribute('onclick');
+            img.style.maxWidth = '100%';
+            img.style.maxHeight = '200px';
+            img.style.borderRadius = '8px';
+            img.style.margin = '8px 0';
+        });
     }
 
     const timeInput = document.getElementById('editTimeInput');
-    if (timeInput && msg.created_at) {
-        timeInput.value = new Date(msg.created_at).toISOString().slice(0, 16);
-    }
+    if (timeInput && msg.created_at) timeInput.value = new Date(msg.created_at).toISOString().slice(0, 16);
 
     const letterInput = document.getElementById('editLetterInput');
     if (letterInput) letterInput.value = msg.avatar_letter || '';
@@ -865,6 +576,7 @@ function openEditModal(msgId) {
     const colorInput = document.getElementById('editColorInput');
     if (colorInput) colorInput.value = msg.avatar_color || '';
 
+    if (editEmojiPicker) editEmojiPicker.style.display = 'none';
     handleEditTypeChange();
     if (editModal) editModal.classList.add('show');
 }
@@ -972,7 +684,7 @@ async function postMessage() {
 
     try {
         const insertData = {
-            content: content,
+            content,
             author: '匿名用户',
             device_id: deviceId
         };
@@ -1034,6 +746,18 @@ function showPreview(url) {
     previewImg.src = url;
     previewModal.classList.add('show');
 }
+
+window.TerminalContext = {
+    getAdmin: () => isAdminMode,
+    setAdmin: (flag) => {
+        isAdminMode = flag;
+        if (adminModeBtn) {
+            adminModeBtn.textContent = flag ? '退出终端管理' : '终端';
+            adminModeBtn.style.color = flag ? 'var(--text-main)' : 'var(--text-muted)';
+        }
+        loadMessages();
+    }
+};
 
 if (localStorage.getItem('dorm_theme') === 'dark') {
     document.body.classList.add('dark-mode');
