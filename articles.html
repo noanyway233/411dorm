@@ -10,45 +10,35 @@
 </head>
 <body>
 
-    <!-- 顶部导航 -->
     <nav class="top-nav">
         <a href="index.html">主页</a>
-        <a href="story.html">宿舍图片</a>
+        <a href="story.html">我们的故事</a>
         <a href="board.html">写点什么吧</a>
         <a href="articles.html" class="active">社区文章</a>
     </nav>
 
-    <!-- ================= 视图 1：文章列表 ================= -->
     <div id="view-list" class="view active">
         <div class="articles-layout">
-            <!-- 左侧竖排标题区 -->
             <aside class="vertical-header">
                 <h1>社区文章</h1>
                 <p>记录我们的思考与故事</p>
             </aside>
 
-            <!-- 右侧内容区（带独立滚动条） -->
             <div class="right-panel">
                 <div class="toolbar-search">
                     <div class="search-box">
-                        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none">
-                            <circle cx="11" cy="11" r="8"></circle>
-                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                        </svg>
+                        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                         <input type="text" id="searchInput" placeholder="Search for a project" oninput="filterArticles()">
                     </div>
                     <select class="sort-select" id="sortSelect" onchange="filterArticles()">
                         <option value="newest">最新发布</option>
                         <option value="oldest">最旧发布</option>
                     </select>
-                    <button id="adminToggleBtn" class="admin-btn" onclick="toggleArticleAdmin()">管理员</button>
+                    <button id="adminToggleBtn" class="admin-btn" onclick="handleTerminalButtonClick()">终端</button>
                 </div>
-
                 <div class="article-grid" id="articleList"></div>
             </div>
         </div>
-
-        <!-- 右下角悬浮发布按钮 -->
         <button class="fab-btn" onclick="showView('create')" title="发布文章">
             <svg viewBox="0 0 24 24" width="28" height="28" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round">
                 <line x1="12" y1="5" x2="12" y2="19"></line>
@@ -57,7 +47,6 @@
         </button>
     </div>
 
-    <!-- ================= 视图 2：文章详情 ================= -->
     <div id="view-detail" class="view">
         <main class="main-container">
             <button class="back-btn" onclick="showView('list')">← 返回列表</button>
@@ -65,10 +54,9 @@
         </main>
     </div>
 
-    <!-- ================= 视图 3：创建文章 ================= -->
     <div id="view-create" class="view">
         <main class="main-container">
-            <header class="hero" style="margin-top: 40px; margin-bottom: 20px;">
+            <header class="hero" style="margin-top:40px; margin-bottom:20px;">
                 <h1>创建文章</h1>
             </header>
 
@@ -85,20 +73,26 @@
             <div class="form-group">
                 <label>正文 <span style="color:red">*</span></label>
                 <div class="editor-toolbar">
-                    <button type="button" onclick="execCmd('bold')" title="加粗"><b>B</b></button>
-                    <button type="button" onclick="execCmd('strikeThrough')" title="删除线"><del>S</del></button>
-                    <button type="button" onclick="execCmd('underline')" title="下划线"><u>U</u></button>
-                    <button type="button" onclick="execCmd('hiliteColor', '#ffeb3b')" title="荧光笔">🖍️</button>
-                    <input type="color" onchange="execCmd('foreColor', this.value)" title="字体颜色">
-                    <button type="button" onclick="execCmd('formatBlock', 'blockquote')" title="引用">❝</button>
-                    <button type="button" onclick="insertTable()" title="表格">▦</button>
-                    <button type="button" onclick="insertTOC()" title="目录">📑</button>
-                    <button type="button" onclick="document.getElementById('articleImgInput').click()" title="图片">🖼️</button>
-                    <button type="button" onclick="toggleEmojiPicker(event)" title="表情">🎭</button>
+                    <button type="button" class="icon-btn" onclick="execCmd('bold')" title="加粗"><span style="font-weight:800;">B</span></button>
+                    <button type="button" class="icon-btn" onclick="execCmd('strikeThrough')" title="删除线"><span style="text-decoration:line-through;">S</span></button>
+                    <button type="button" class="icon-btn" onclick="execCmd('underline')" title="下划线"><span style="text-decoration:underline;">U</span></button>
+                    <button type="button" class="icon-btn" onclick="execCmd('hiliteColor', '#ffeb3b')" title="荧光笔">🖍️</button>
+                    <label class="color-picker-btn" title="字体颜色">
+                        <input type="color" onchange="execCmd('foreColor', this.value)">
+                    </label>
+                    <button type="button" class="icon-btn" onclick="execCmd('formatBlock', 'blockquote')" title="引用">❝</button>
+                    <button type="button" class="icon-btn" onclick="insertTable()" title="表格">▦</button>
+                    <button type="button" class="icon-btn" onclick="insertTOC()" title="目录">☰</button>
+                    <button type="button" class="icon-btn" onclick="document.getElementById('articleImgInput').click()" title="图片">
+                        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                    </button>
+                    <button type="button" class="icon-btn" onclick="toggleEmojiPicker(event)" title="表情">
+                        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><circle cx="12" cy="12" r="10"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg>
+                    </button>
                     <input type="file" id="articleImgInput" accept="image/*" style="display:none;" onchange="uploadArticleImage(this)">
                 </div>
                 <div id="articleBody" class="rich-editor" contenteditable="true" placeholder="在这里开始创作..."></div>
-                <div class="emoji-picker" id="emojiPicker" style="position:absolute; top: 100%; left: 0; margin-top: 10px;"></div>
+                <div class="emoji-picker" id="emojiPicker"></div>
             </div>
 
             <div class="form-actions">
@@ -108,9 +102,32 @@
         </main>
     </div>
 
-    <!-- 引入 SDK 与脚本 -->
+    <div class="terminal-drawer" id="terminalDrawer">
+        <div class="terminal-header">
+            <span>411 Terminal v1.0</span>
+            <span style="cursor:pointer;" onclick="toggleTerminal()">✖</span>
+        </div>
+        <div class="terminal-body" id="terminalOutput">
+            <div>Welcome to 411 Terminal.</div>
+            <div>输入 <span style="color:#00ff00;">help</span> 查看可用指令</div>
+        </div>
+        <div class="terminal-input-wrapper">
+            <span>root@411:~$</span>
+            <input type="text" id="terminalInput" autocomplete="off" onkeydown="handleTerminalCommand(event)">
+        </div>
+    </div>
+
+    <div class="game-container" id="gameContainer">
+        <div class="game-header">
+            <span id="gameTitle">合成 2048</span>
+            <span style="cursor:pointer; color:#d32f2f;" onclick="closeGame()">✖ 关闭</span>
+        </div>
+        <div class="game-body" id="gameBody"></div>
+    </div>
+
     <script src="assets/js/appwrite.js"></script>
     <script src="assets/js/theme.js"></script>
+    <script src="assets/js/terminal.js"></script>
     <script src="assets/js/articles.js" defer></script>
 </body>
 </html>
