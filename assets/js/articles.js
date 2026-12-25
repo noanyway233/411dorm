@@ -2,8 +2,9 @@ const APPWRITE_ENDPOINT = 'https://sgp.cloud.appwrite.io/v1';
 const APPWRITE_PROJECT_ID = '6b26918a0016483c14ae';
 const DATABASE_ID = '6b2694ef001252632337';
 const TABLE_ID = 'articles';
+const BUCKET_ID = '6b26519500104ba0539e';
 
-const { Client, TablesDB, Databases, ID, Query } = Appwrite;
+const { Client, TablesDB, Databases, Storage, ID, Query } = Appwrite;
 
 const client = new Client()
     .setEndpoint(APPWRITE_ENDPOINT)
@@ -11,6 +12,7 @@ const client = new Client()
 
 const tablesDB = TablesDB ? new TablesDB(client) : null;
 const databases = Databases ? new Databases(client) : null;
+const storage = Storage ? new Storage(client) : null;
 
 let allArticles = [];
 let isAdminMode = false;
@@ -25,11 +27,7 @@ function showView(viewName) {
 function escapeHTML(str) {
     if (!str) return '';
     return str.replace(/[&<>"']/g, m => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#039;'
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
     }[m]));
 }
 
@@ -37,7 +35,7 @@ async function loadArticles() {
     const listEl = document.getElementById('articleList');
     if (!listEl) return;
 
-    listEl.innerHTML = '<p style="color:var(--text-muted); text-align:center; grid-column: 1/-1;">正在加载文章...</p>';
+    listEl.innerHTML = '<p style="color:var(--text-muted); text-align:center; grid-column:1/-1;">正在加载文章...</p>';
 
     try {
         let rows = [];
@@ -72,7 +70,7 @@ async function loadArticles() {
     } catch (err) {
         console.error('文章加载失败:', err);
         listEl.innerHTML = `
-            <div style="color:#d32f2f; text-align:center; grid-column: 1/-1; padding: 40px 20px; background:var(--card-bg); border-radius:16px; border:1px solid var(--border-light);">
+            <div style="color:#d32f2f; text-align:center; grid-column:1/-1; padding:40px 20px; background:var(--card-bg); border-radius:16px; border:1px solid var(--border-light);">
                 <p style="font-weight:bold; margin-bottom:8px; font-size:18px;">文章加载失败</p>
                 <p style="font-size:14px; background:rgba(255,0,0,0.05); padding:12px; border-radius:8px; word-break:break-all;">${escapeHTML(err.message || '请检查 Appwrite 权限和 Hostname 配置')}</p>
                 <button onclick="loadArticles()" style="margin-top:15px; padding:10px 24px; border-radius:30px; border:none; background:var(--primary); color:var(--bg-color); cursor:pointer; font-weight:bold;">重新加载</button>
@@ -99,7 +97,7 @@ function filterArticles() {
     });
 
     if (filtered.length === 0) {
-        listEl.innerHTML = '<p style="color:var(--text-muted); text-align:center; grid-column: 1/-1; margin-top: 40px;">暂无文章，点击右下角按钮发布第一篇吧！</p>';
+        listEl.innerHTML = '<p style="color:var(--text-muted); text-align:center; grid-column:1/-1; margin-top:40px;">暂无文章，点击右下角按钮发布第一篇吧！</p>';
         return;
     }
 
@@ -138,38 +136,12 @@ async function deleteArticle(event, id) {
     }
 }
 
-function toggleArticleAdmin() {
-    const btn = document.getElementById('adminToggleBtn');
-    if (!btn) return;
-
-    if (isAdminMode) {
-        isAdminMode = false;
-        document.body.classList.remove('admin-mode');
-        btn.textContent = '管理员';
-        btn.style.color = 'var(--text-muted)';
-        btn.style.borderColor = 'var(--border-light)';
-    } else {
-        const pwd = prompt('请输入管理员密码：');
-        if (pwd === '2013723Qaz') {
-            isAdminMode = true;
-            document.body.classList.add('admin-mode');
-            btn.textContent = '退出管理';
-            btn.style.color = '#d32f2f';
-            btn.style.borderColor = '#d32f2f';
-        } else if (pwd !== null) {
-            alert('密码错误！');
-        }
-    }
-}
-
 function openArticle(id) {
     const article = allArticles.find(a => String(a.id) === String(id));
     if (!article) return;
 
     const dateStr = new Date(article.created_at).toLocaleDateString('zh-CN', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
+        year: 'numeric', month: 'long', day: 'numeric'
     });
 
     document.getElementById('detailContent').innerHTML = `
@@ -209,44 +181,158 @@ function insertTOC() {
     document.execCommand('insertHTML', false, tocHTML);
 }
 
-function uploadArticleImage(input) {
-    const file = input.files[0];
-    if (!file) return;
+function isBucketMissingError(err) {
+    const msg = String(err?.message || err || '').toLowerCase();
+    return msg.includes('bucket') && (msg.includes('not found') || msg.includes('could not be found') || msg.includes('404'));
+}
 
-    const reader = new FileReader();
-    reader.onload = function(e) {
-        const img = new Image();
-        img.onload = function() {
-            const canvas = document.createElement('canvas');
-            const maxWidth = 220;
-            let width = img.width;
-            let height = img.height;
+async function uploadFileToAppwrite(file) {
+    if (!storage) throw new Error('Storage SDK 未初始化');
+    const fileId = ID.unique();
+    let uploaded;
 
-            if (width > maxWidth) {
-                height = Math.round((height * maxWidth) / width);
-                width = maxWidth;
-            }
+    try {
+        uploaded = await storage.createFile({
+            bucketId: BUCKET_ID,
+            fileId,
+            file
+        });
+    } catch (err1) {
+        try {
+            uploaded = await storage.createFile(BUCKET_ID, fileId, file);
+        } catch (err2) {
+            throw err2 || err1;
+        }
+    }
 
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, width, height);
+    const realFileId = uploaded?.$id || fileId;
+    let urlObj;
 
-            const base64 = canvas.toDataURL('image/jpeg', 0.42);
+    try {
+        urlObj = storage.getFileView({
+            bucketId: BUCKET_ID,
+            fileId: realFileId
+        });
+    } catch (err1) {
+        try {
+            urlObj = storage.getFileView(BUCKET_ID, realFileId);
+        } catch (err2) {
+            urlObj = storage.getFileDownload(BUCKET_ID, realFileId);
+        }
+    }
 
-            if (base64.length > 9000) {
-                alert('图片压缩后仍然太大，请换一张更小的图片。');
-                return;
-            }
+    const url = typeof urlObj === 'string'
+        ? urlObj
+        : (urlObj?.href || urlObj?.toString?.() || '');
 
-            const editor = document.getElementById('articleBody');
-            editor.focus();
-            document.execCommand('insertHTML', false, `<img src="${base64}" style="max-width:100%; border-radius:8px; margin:10px 0;">`);
+    if (!url || url === '[object Object]') throw new Error('无法获取图片访问地址');
+    return url;
+}
+
+function insertCompressedBase64(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('读取图片失败'));
+        reader.onload = function(e) {
+            const img = new Image();
+            img.onerror = () => reject(new Error('解析图片失败'));
+            img.onload = function() {
+                const canvas = document.createElement('canvas');
+                const maxWidth = 420;
+                let width = img.width;
+                let height = img.height;
+
+                if (width > maxWidth) {
+                    height = Math.round((height * maxWidth) / width);
+                    width = maxWidth;
+                }
+
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, width, height);
+
+                let quality = 0.65;
+                let base64 = canvas.toDataURL('image/jpeg', quality);
+
+                while (base64.length > 13500 && quality > 0.2) {
+                    quality -= 0.1;
+                    base64 = canvas.toDataURL('image/jpeg', quality);
+                }
+
+                while (base64.length > 13500 && canvas.width > 160) {
+                    const newWidth = Math.round(canvas.width * 0.8);
+                    const newHeight = Math.round(canvas.height * 0.8);
+                    canvas.width = newWidth;
+                    canvas.height = newHeight;
+                    const c2 = canvas.getContext('2d');
+                    c2.drawImage(img, 0, 0, newWidth, newHeight);
+                    base64 = canvas.toDataURL('image/jpeg', 0.5);
+                }
+
+                if (base64.length > 15000) return reject(new Error('图片压缩后仍过大'));
+
+                const editor = document.getElementById('articleBody');
+                if (!editor) return reject(new Error('编辑器不存在'));
+                editor.focus();
+                document.execCommand('insertHTML', false, `<img src="${base64}" style="max-width:100%; border-radius:8px; margin:10px 0;">`);
+                resolve();
+            };
+            img.src = e.target.result;
         };
-        img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
+        reader.readAsDataURL(file);
+    });
+}
+
+async function uploadArticleImage(input) {
+    const files = Array.from(input.files || []);
+    if (!files.length) return;
+
+    const editor = document.getElementById('articleBody');
+    if (!editor) return;
+
+    const btn = document.querySelector('.publish-btn');
+    const oldBtnText = btn ? btn.textContent : '';
+    if (btn) {
+        btn.disabled = true;
+        btn.textContent = '上传图片中...';
+    }
+
+    for (const file of files) {
+        if (!file.type || !file.type.startsWith('image/')) {
+            alert(`文件 ${file.name} 不是图片`);
+            continue;
+        }
+
+        if (file.size > 40 * 1024 * 1024) {
+            alert(`图片 ${file.name} 超过 40MB，请压缩后再上传`);
+            continue;
+        }
+
+        try {
+            editor.focus();
+            const url = await uploadFileToAppwrite(file);
+            document.execCommand('insertHTML', false, `<img src="${url}" style="max-width:100%; border-radius:8px; margin:10px 0;">`);
+        } catch (err) {
+            console.error('图片上传失败:', err);
+            if (isBucketMissingError(err)) {
+                alert(`未找到存储桶 "${BUCKET_ID}"，已尝试压缩为小图插入。\n请在 Appwrite 控制台 Storage 创建 ID 为 ${BUCKET_ID} 的 Bucket，并给 Any 角色 Read、Create 权限。`);
+                try {
+                    await insertCompressedBase64(file);
+                } catch (fallbackErr) {
+                    alert('图片压缩失败：' + fallbackErr.message);
+                }
+            } else {
+                alert('图片上传失败：' + (err.message || '请检查 Storage 权限与 BUCKET_ID'));
+            }
+        }
+    }
+
     input.value = '';
+    if (btn) {
+        btn.disabled = false;
+        btn.textContent = oldBtnText || '发布';
+    }
 }
 
 const emojiList = [
@@ -276,16 +362,18 @@ function initEmojiPicker() {
     const picker = document.getElementById('emojiPicker');
     if (!picker) return;
 
+    picker.innerHTML = '';
     emojiList.forEach(imgName => {
         const img = document.createElement('img');
         img.src = `assets/emoji/${encodeURIComponent(imgName)}`;
-        img.loading = "lazy";
-        img.style.cssText = "width: 100%; height: 40px; object-fit: contain; cursor: pointer; border-radius: 6px; transition: transform 0.2s;";
+        img.loading = 'lazy';
+        img.alt = imgName;
         img.onclick = (e) => {
             e.stopPropagation();
             const editor = document.getElementById('articleBody');
+            if (!editor) return;
             editor.focus();
-            document.execCommand('insertHTML', false, `<img src="assets/emoji/${encodeURIComponent(imgName)}" style="width: 1.5em; height: 1.5em; vertical-align: middle; margin: 0 2px;">`);
+            document.execCommand('insertHTML', false, `<img src="assets/emoji/${encodeURIComponent(imgName)}" style="width:1.5em; height:1.5em; vertical-align:middle; margin:0 2px;" data-name="${imgName}">`);
             picker.style.display = 'none';
         };
         picker.appendChild(img);
@@ -305,6 +393,11 @@ document.addEventListener('click', () => {
     if (picker) picker.style.display = 'none';
 });
 
+(async function bindEmojiPickerStopPropagation() {
+    const picker = document.getElementById('emojiPicker');
+    if (picker) picker.addEventListener('click', e => e.stopPropagation());
+})();
+
 async function publishArticle() {
     const author = document.getElementById('articleAuthor').value.trim();
     const title = document.getElementById('articleTitle').value.trim();
@@ -315,7 +408,7 @@ async function publishArticle() {
     if (!content || content === '<br>' || content === '<p><br></p>') return alert('文章正文不能为空！');
 
     if (content.length > 16300) {
-        return alert('正文内容过长（Appwrite 单列上限 16383 字符），请少放图片或缩短文字。');
+        return alert('正文内容过长（Appwrite 单列上限 16383 字符），请删减文字或减少图片数量。');
     }
 
     const btn = document.querySelector('.publish-btn');
@@ -347,12 +440,7 @@ async function publishArticle() {
                 }
             }
         } else if (databases) {
-            await databases.createDocument(
-                DATABASE_ID,
-                TABLE_ID,
-                ID.unique(),
-                payload
-            );
+            await databases.createDocument(DATABASE_ID, TABLE_ID, ID.unique(), payload);
         } else {
             throw new Error('Appwrite SDK 未正确加载');
         }
@@ -371,6 +459,26 @@ async function publishArticle() {
         btn.textContent = '发布';
         btn.disabled = false;
     }
+}
+
+window.TerminalContext = {
+    getAdmin: () => isAdminMode,
+    setAdmin: (flag) => {
+        isAdminMode = flag;
+        document.body.classList.toggle('admin-mode', flag);
+
+        const btn = document.getElementById('adminToggleBtn');
+        if (btn) {
+            btn.textContent = flag ? '退出终端管理' : '终端';
+            btn.style.color = flag ? '#d32f2f' : 'var(--text-muted)';
+            btn.style.borderColor = flag ? '#d32f2f' : 'var(--border-light)';
+        }
+        filterArticles();
+    }
+};
+
+if (localStorage.getItem('dorm_theme') === 'dark') {
+    document.body.classList.add('dark-mode');
 }
 
 window.onload = () => {
