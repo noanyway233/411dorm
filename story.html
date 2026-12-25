@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>宿舍图片 - 411寝室</title>
+    <title>我们的故事 - 411寝室</title>
     <link rel="icon" href="icon.ico" type="image/x-icon">
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="assets/css/story.css">
@@ -12,32 +12,48 @@
 
     <nav class="top-nav">
         <a href="index.html">主页</a>
-        <a href="story.html" class="active">宿舍图片</a>
+        <a href="story.html" class="active">我们的故事</a>
         <a href="board.html">写点什么吧</a>
         <a href="articles.html">社区文章</a>
     </nav>
 
     <main class="main-container">
         <header class="hero">
-            <h1>宿舍图片</h1>
-            <p>发表于 2026-11-28</p>
+            <h1>我们的故事</h1>
+            <p>记录 411 寝室的大事记与生活片段</p>
         </header>
 
-        <div class="gallery">
-            <div class="photo-block">
-                <img src="assets/dorm_bathroom1.jpg" alt="宿舍浴室 1" loading="lazy">
-                <div class="photo-caption">411填海阁</div>
+        <!-- 第一部分：寝室大事记 -->
+        <section class="story-section">
+            <h2 class="story-title">寝室大事记</h2>
+            <div class="timeline" id="timeline"></div>
+        </section>
+
+        <!-- 第二部分：宿舍图片 -->
+        <section class="story-section">
+            <h2 class="story-title">宿舍图片</h2>
+            <div class="gallery">
+                <div class="photo-block">
+                    <img src="assets/dorm_bathroom1.jpg" alt="宿舍浴室 1" loading="lazy" onclick="showPreview(this.src)">
+                    <div class="photo-caption">411填海阁</div>
+                </div>
+
+                <div class="photo-block">
+                    <img src="assets/dorm_bathroom2.jpg" alt="宿舍浴室 2" loading="lazy" onclick="showPreview(this.src)">
+                    <div class="photo-caption">411填海阁</div>
+                </div>
+
+                <div class="photo-block">
+                    <img src="assets/dorm1.jpg" alt="宿舍内景" loading="lazy" onclick="showPreview(this.src)">
+                    <div class="photo-caption">“萧炎”拔剑四顾心茫然</div>
+                </div>
             </div>
-            <div class="photo-block">
-                <img src="assets/dorm_bathroom2.jpg" alt="宿舍浴室 2" loading="lazy">
-                <div class="photo-caption">411填海阁</div>
-            </div>
-            <div class="photo-block">
-                <img src="assets/dorm1.jpg" alt="宿舍内景" loading="lazy">
-                <div class="photo-caption">“萧炎”拔剑四顾心茫然</div>
-            </div>
-        </div>
+        </section>
     </main>
+
+    <div class="image-preview-modal" id="imagePreview" onclick="this.classList.remove('show')">
+        <img id="previewImg" src="" alt="预览">
+    </div>
 
     <footer>
         <p>"三年同寝，是一起长大的缘分。"</p>
@@ -45,5 +61,6 @@
     </footer>
 
     <script src="assets/js/theme.js"></script>
+    <script src="assets/js/story.js"></script>
 </body>
 </html>
