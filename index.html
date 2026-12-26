@@ -7,6 +7,26 @@
     <link rel="icon" href="icon.ico" type="image/x-icon">
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="assets/css/index.css">
+    <script>
+(function () {
+    try {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = now.getMonth() + 1;
+        const day = now.getDate();
+
+        const isNewYearDay = (year === 2026 && month === 12 && day === 26);
+        const alreadyShown = localStorage.getItem('newyear2027_shown') === '1';
+
+        if (isNewYearDay && !alreadyShown) {
+            window.location.replace('newyear2027.html');
+        }
+    } catch (e) {
+        // 日期或 localStorage 异常时忽略，正常显示主页
+    }
+})();
+    </script>
+    
 </head>
 <body>
 
